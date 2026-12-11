@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://raw.githubusercontent.com/xiongweiluo/reloop-scout/main/docs/media/reloop-scout.mp4">▶ Watch the 49-second demo</a></strong> &nbsp; · &nbsp;
+  <strong><a href="https://raw.githubusercontent.com/xiongweiluo/reloop-scout/main/docs/media/reloop-scout.mp4">↓ Download the 49-second demo (MP4)</a></strong> &nbsp; · &nbsp;
   <a href="#quick-start">Run locally</a> &nbsp; · &nbsp;
   <a href="#two-missing-dowels">Try a return</a> &nbsp; · &nbsp;
   <a href="#inside-scout">Agent design</a> &nbsp; · &nbsp;
@@ -21,7 +21,7 @@
 
 ReLoop Scout helps store staff inspect returned furniture, calculate a buyback offer and decide what happens next. Scout flags what it can see and asks for a hands-on check. Staff choose a route and approve the work order.
 
-The [short film](docs/media/reloop-scout.mp4) follows the chair, then goes behind the scenes to show how Scout calls tools. It has on-screen English text and no audio. The chair and its CHF 20 offer illustrate the idea. The hands-on example below uses a shelf from the bundled catalogue.
+The silent demo follows the chair from intake to a sample **CHF 20** offer. At **0:15**, the view switches to the architecture. At **0:31**, you can follow Scout’s tool call and see why resale has to wait for a stability check.
 
 ## Quick start
 
