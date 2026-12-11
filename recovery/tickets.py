@@ -20,17 +20,27 @@ from recovery.disclosure import disclosure_ready, disclosure_required
 from recovery.ownership import CURRENT, assignments, delivery_fingerprint, local_checks, local_defects, local_photos, validate_owners
 from recovery.evidence import add_assessment, approval_photos, outstanding, release_gaps
 from recovery.schemas import TICKET_STATUSES, normalize_defect
-from recovery.release import OPTIONAL_REQUIREMENTS, minimum_requirements
+from recovery.release import FITTING_REQUIREMENTS, OPTIONAL_REQUIREMENTS, minimum_requirements
 from recovery.review import (
     ReviewConflict, can_edit_condition, decision_comparison, evaluate_snapshot, handoff_blocker,
     last_inspection, physical_inspection, reopened_draft, ticket_review, valuation_matches,
 )
+from recovery.valuation import counted_issues, fitting_issues
 from recovery.intake_valuation import confirm_offer, issued_receipt
 
 
 STATUSES = TICKET_STATUSES
-DEPARTMENTS = {"hold_for_inspection": "Inspection", "clean_and_repair": "Repair bench",
+LEGACY_DEPARTMENTS = {"hold_for_inspection": "Inspection", "clean_and_repair": "Repair bench",
                "sell_without_repair": "As-Is sales", "recover_parts": "Parts recovery", "recycle": "Material recycling"}
+
+
+DEPARTMENTS = {route: team_for(route) for route in LEGACY_DEPARTMENTS}
+
+
+def _initial_fittings(component):
+    rows = component.get("progress", {}).get("counts")
+    reported = {r["part_id"]: r["qty"] for r in component.get("reported_missing", [])}
+    return counted_issues(rows) if rows else fitting_issues(reported, {})
 
 
 def changed_item_photos(component, reviewed):
@@ -41,7 +51,7 @@ def changed_item_photos(component, reviewed):
 
 
 class TicketStore:
-    schema_version = 3
+    schema_version = 4
 
     def __init__(self, path: Path, catalog_root: Path | None = None, *, staff_teams=None):
         self.staff_teams = staff_teams
@@ -125,6 +135,14 @@ class TicketStore:
                 conn.execute("ALTER TABLE tickets ADD COLUMN department TEXT")
                 conn.executemany("UPDATE tickets SET department=? WHERE route_id=?",
                                  [(team, route) for route, team in DEPARTMENTS.items()])
+            # Preserve named assignees on older orders. Only translate the old routing labels.
+            if conn.execute("PRAGMA user_version").fetchone()[0] < 4:
+                for route, old in LEGACY_DEPARTMENTS.items():
+                    team = team_for(route)
+                    conn.execute("UPDATE tickets SET department=? WHERE route_id=? AND (department=? OR department IS NULL)",
+                                 (team, route, old))
+                    conn.execute("UPDATE tickets SET assignee=? WHERE route_id=? AND assignee=?", (team, route, old))
+                conn.execute("PRAGMA user_version=4")
             columns = {r["name"] for r in conn.execute("PRAGMA table_info(reservations)")}
             if "state" not in columns:
                 conn.execute("ALTER TABLE reservations ADD COLUMN state TEXT NOT NULL DEFAULT 'reserved'")
@@ -200,8 +218,37 @@ class TicketStore:
             case["origin"] = origin
             conn.execute("UPDATE intake_components SET case_json=? WHERE case_id=?", (json.dumps(case), case_id))
 
+    def reconcile_fittings(self, case_id, article, rows, expected_revision):
+        """Reopen an affected check while preserving the earlier staff findings and receipts."""
+        issues = counted_issues(rows)
+        with self._session() as conn:
+            packet = self._edit_evidence(conn, case_id, expected_revision, article)
+            if not packet or packet.get("fitting_issues", {}) == issues:
+                return False
+            if packet["assessments"][-1]["article"] != article:
+                raise ReviewConflict("Review the correct article before confirming its fittings.")
+            packet["fitting_issues"] = issues
+            packet["revision"] += 1
+            recheck = False
+            for check in local_checks(packet):
+                if check.get("requirement") in FITTING_REQUIREMENTS and check["status"] == "verified":
+                    check["status"] = "pending"
+                    recheck = True
+            _save_evidence(conn, case_id, packet)
+            return recheck
+
+    @staticmethod
+    def _require_current_count(snapshot, packet, case):
+        if not packet:
+            return
+        issues = fitting_issues(snapshot.get("missing_qty", {}), snapshot.get("damaged_qty", {}))
+        saved_rows = (case or {}).get("progress", {}).get("counts")
+        if issues != packet.get("fitting_issues", {}) or (saved_rows and counted_issues(saved_rows) != issues):
+            raise ReviewConflict("Fitting counts changed. Reconfirm the count and review the physical checks.")
+
     def _check_valuation_evidence(self, conn, case, snapshot, valuation, product):
         packet = _photo_evidence(conn, case["case_id"])
+        self._require_current_count(snapshot, packet, case)
         order = self._condition_order(conn, case["case_id"])
         if order and order["status"] in ("approved", "inspection", "in_progress"):
             raise ReviewConflict("This work order has already been handed off.")
@@ -398,6 +445,8 @@ class TicketStore:
                       "seller_source": component.get("seller_source", ""), "origin": report.get("origin", "vision")}
             packet = add_assessment(packet, article=article, intake=intake, photos=photos,
                                     report=report, at=_now(), requirements=requirements)
+            if not previous:
+                packet["fitting_issues"] = _initial_fittings(component)
             _save_evidence(conn, case_id, packet)
             return packet
 
@@ -427,6 +476,8 @@ class TicketStore:
                 release_version=2, defects=[*last.get("defects", []), record], checks=[])
             packet = add_assessment(packet, article=article, intake=last.get("intake", component.get("intake", "")),
                 photos=photos, report=report, at=_now(), requirements=minimum_requirements(catalog.product(article)))
+            if not last:
+                packet["fitting_issues"] = _initial_fittings(component)
             _save_evidence(conn, case_id, packet)
             return packet
 
@@ -754,6 +805,17 @@ class TicketStore:
                                    (now, now + 240, case_id, kind, job_id, now))
             return changed.rowcount == 1
 
+    def retry_photo_timeout(self, case_id, kind, job_id):
+        """Claim a single retry only while this worker still owns the current photo set."""
+        now = time()
+        with self._session() as conn:
+            changed = conn.execute(
+                "UPDATE photo_jobs SET metadata_json=json_set(metadata_json,'$.retry_at',?) "
+                "WHERE case_id=? AND kind=? AND job_id=? AND status='running' AND deadline>? "
+                "AND json_extract(metadata_json,'$.retry_at') IS NULL",
+                (now, case_id, kind, job_id, now))
+            return changed.rowcount == 1
+
     def finish_photo_job(self, case_id, kind, job_id, *, result=None, error=None):
         status = "failed" if error else "ready"
         encoded = json.dumps(result) if result is not None else None
@@ -878,6 +940,8 @@ class TicketStore:
                     raise ReviewConflict("Restore the defects from the cancelled hold to the inspection record.")
             result = last_inspection(current)
             component = self._validate_component(conn, case_id, inspection["article_id"])
+            if review["route"]["id"] != "hold_for_inspection" and component and component.get("intake_id"):
+                self._require_current_count(inspection, packet, component)
             if expected_progress is not None and component and component.get("progress", {}) != expected_progress:
                 raise ReviewConflict("Another window updated the assessment. Review the merged entries before sending.")
             changed = changed_item_photos(component, inspection.get("photos", {}))
@@ -1079,7 +1143,8 @@ class TicketStore:
             ticket.update(status=status, revision=revision, updated_at=now)
             return ticket
 
-    def update_status(self, ticket_id: str, status: str, note: str = "", *, expected_revision=None, actor="", stock_ledger_ref="") -> dict:
+    def update_status(self, ticket_id: str, status: str, note: str = "", *, expected_revision=None, actor="", stock_ledger_ref="",
+                      final_check=False) -> dict:
         if status not in STATUSES:
             raise ValueError(status)
         with self._session() as conn:
@@ -1106,6 +1171,10 @@ class TicketStore:
             event = {"at": now, "status": status, "revision": revision, "note": note or f"Status set to {status}"}
             if actor:
                 event["employee"] = actor
+            if status == "closed" and current["route_id"] == "clean_and_repair":
+                if final_check is not True or not actor.strip():
+                    raise ReviewConflict("A staff member must confirm the final repair check before closing this order.")
+                event["final_check"] = {"passed": True, "employee": actor.strip(), "at": now}
             if status == "closed" and current["route_id"] == "recover_parts":
                 if not stock_ledger_ref.strip():
                     raise ReviewConflict("Enter the store ledger reference for the recovered fittings.")

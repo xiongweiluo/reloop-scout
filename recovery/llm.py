@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 from io import BytesIO
 
-from openai import APIError, OpenAI
+from openai import APIError, APITimeoutError, OpenAI
 from PIL import Image
 
 from recovery.schemas import DEFECT_TYPES, normalize_defect
@@ -23,6 +23,13 @@ from recovery.review import ReviewConflict, last_inspection, ticket_review
 
 class AgentUnavailable(RuntimeError):
     pass
+
+
+class PhotoTimeout(AgentUnavailable):
+    """Only an interrupted read-only photo request is safe to retry automatically."""
+
+
+PHOTO_TIMEOUT_SECONDS = 50
 
 
 _DEFECT_SCHEMA = {
@@ -331,7 +338,7 @@ def _ask_with_photos(photos, prompt, cli_format, name, schema):
     if offline_mode():
         raise AgentUnavailable("Offline mode disables model execution.")
     if codex_mode():
-        from recovery.codex import infer
+        from recovery.codex import CodexTimeout, infer
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp)
             paths = []
@@ -340,8 +347,10 @@ def _ask_with_photos(photos, prompt, cli_format, name, schema):
                 path.write_bytes(base64.b64decode(_jpeg_data_url(photo["bytes"]).split(",", 1)[1]))
                 paths.append(path)
             try:
-                reply, _ = infer(prompt + cli_format, paths, directory)
-            except (RuntimeError, OSError, TimeoutError, subprocess.TimeoutExpired) as exc:
+                reply, _ = infer(prompt + cli_format, paths, directory, timeout=PHOTO_TIMEOUT_SECONDS)
+            except (CodexTimeout, TimeoutError, subprocess.TimeoutExpired) as exc:
+                raise PhotoTimeout("The photo request timed out.") from exc
+            except (RuntimeError, OSError) as exc:
                 raise AgentUnavailable(str(exc)) from exc
         return reply
     content = [{"type": "input_text", "text": prompt}]
@@ -349,16 +358,18 @@ def _ask_with_photos(photos, prompt, cli_format, name, schema):
         content.append({"type": "input_text", "text": f"Photo label: {photo['label']}"})
         content.append({"type": "input_image", "image_url": _jpeg_data_url(photo["bytes"]), "detail": "auto"})
     try:
-        # Leave time to persist the outcome inside the worker lease. Staff can retry a failed job.
-        client = _client().with_options(timeout=180.0, max_retries=0)
+        # The background worker owns the single retry and checks the job is still current.
+        client = _client().with_options(timeout=PHOTO_TIMEOUT_SECONDS, max_retries=0)
         response = client.responses.create(
             model=model_name(),
             instructions="You assess furniture photos for a store employee. Return only the requested structured response.",
             input=[{"role": "user", "content": content}],
             text={"format": {"type": "json_schema", "name": name, "strict": True, "schema": schema}},
         )
+    except APITimeoutError as exc:
+        raise PhotoTimeout("The photo request timed out.") from exc
     except APIError as exc:
-        raise AgentUnavailable(str(exc)) from exc
+        raise AgentUnavailable("The photo service could not complete the review. Check the connection and model access.") from exc
     return response.output_text
 
 

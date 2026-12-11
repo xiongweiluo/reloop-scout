@@ -11,6 +11,10 @@ from uuid import uuid4
 MODEL = "Codex default"
 
 
+class CodexTimeout(RuntimeError):
+    """The CLI failed to return within its configured deadline."""
+
+
 def session_error(detail):
     text = detail.lower()
     if any(term in text for term in ("quota", "usage limit", "rate limit", "usage_limit", "429")):
@@ -20,7 +24,7 @@ def session_error(detail):
     return "The local Codex request failed. Check the CLI connection before retrying."
 
 
-def infer(prompt, photo, directory, *, output_schema=None):
+def infer(prompt, photo, directory, *, output_schema=None, timeout=180):
     from recovery.llm import codex_mode, offline_mode
     if offline_mode():
         raise RuntimeError("Offline mode disables model execution.")
@@ -34,7 +38,7 @@ def infer(prompt, photo, directory, *, output_schema=None):
         except FileNotFoundError as exc:
             raise RuntimeError("Local Codex CLI was not found.") from exc
         except subprocess.TimeoutExpired as exc:
-            raise RuntimeError("Local Codex timed out. The request stopped.") from exc
+            raise CodexTimeout("Local Codex timed out. The request stopped.") from exc
 
     login = run_cli(["codex", "login", "status"], timeout=15)
     if login.returncode or "Logged in using ChatGPT" not in (login.stdout + login.stderr).splitlines():
@@ -64,7 +68,7 @@ def infer(prompt, photo, directory, *, output_schema=None):
     if photo:
         for path in photo if isinstance(photo, (list, tuple)) else [photo]:
             args.extend(["--image", str(path)])
-    run = run_cli([*args, "-"], input=prompt, timeout=180)
+    run = run_cli([*args, "-"], input=prompt, timeout=timeout)
     if run.returncode:
         raise RuntimeError(session_error(run.stderr + run.stdout))
     answer, usage = "", None

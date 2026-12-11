@@ -69,8 +69,8 @@ from recovery.presentation import (
 )
 from recovery.receiving import open_workspace, receiving_home, registrations
 from recovery.review import inspection_hold as _inspection_hold
-from recovery.handoff import has_seller
-from recovery.review import last_inspection
+from recovery.handoff import has_seller, team_for
+from recovery.review import ReviewConflict, last_inspection
 from recovery.review import order_state as _order_state
 from recovery.review import reopened_draft
 from recovery.scanning import scan_label
@@ -566,7 +566,18 @@ def _step_parts(catalog: Catalog, case: dict, product: dict, store, order) -> No
     footer = st.container(key="fitting_totals")
     footer.caption(f"{sum(r['Missing'] for r in rows)} missing · {sum(r['Damaged'] for r in rows)} damaged")
     if footer.button("Confirm count and continue", type="primary", disabled=bool(excessive)):
+        packet = st.session_state.photo_evidence or {}
+        try:
+            revised = store.reconcile_fittings(case["case_id"], product["article_id"], rows, packet.get("revision", 0))
+        except ReviewConflict as exc:
+            st.warning(str(exc))
+            return
         st.session_state[f"check_saved_{st.session_state.epoch}"] = True
+        if revised or (st.session_state.get("valuation") and not _valuation_confirmed()):
+            st.session_state.selected_route = None
+            st.session_state.pop("closed_photo_review", None)
+            st.session_state.fitting_recheck = case["case_id"]
+            go_to_step(2)
         go_to_step(4)
 
 
@@ -575,6 +586,21 @@ def _render_agent(catalog: Catalog, store: TicketStore, case: dict, product: dic
     if product is None:
         st.caption("No catalogue product is linked to this item.")
         return
+    if st.session_state.step == 5:
+        visible = _desk_order(store, case["case_id"], 5)
+        if visible and visible["status"] in ("closed", "cancelled", "approved", "in_progress", "inspection"):
+            team = team_for(visible["route_id"])
+            status = visible["status"]
+            message = {
+                "closed": f"{team} completed this order. No further handoff is needed.",
+                "cancelled": "This order was cancelled. Review its history in Team work orders.",
+                "approved": (f"{team} confirmed receipt." if visible.get("received_by")
+                             else f"Sent to {team}. Awaiting receipt."),
+                "in_progress": f"{team} is working on this order.",
+                "inspection": f"{team} is inspecting this item.",
+            }[status]
+            st.info(f"{visible['ticket_id']} · {message}")
+            return
     parts = catalog.parts_for(product["article_id"])
     ticket = store.open_for_case(case["case_id"])
     result = last_inspection(ticket)

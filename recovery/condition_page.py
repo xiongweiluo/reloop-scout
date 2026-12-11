@@ -20,7 +20,7 @@ from recovery.assessment_session import (
 )
 from recovery.catalog import Catalog
 from recovery.handoff import ORIGINS, has_seller, item_origin
-from recovery.valuation import evidence_key, GRADES, GRADE_RULES, buyback_offer, grade_label, suggest_grade
+from recovery.valuation import fitting_issues, evidence_key, GRADES, GRADE_RULES, buyback_offer, grade_label, suggest_grade
 from recovery.evidence import release_gaps
 from recovery.evidence_ui import additional_notes, check_form, ownership_form
 from recovery.ownership import assignments, local_checks, local_photos
@@ -560,11 +560,13 @@ def _valuation_form(store, catalog, case, product, photos, packet, *, inspection
     snapshot = inspection or _snapshot(case, product)
     defects = snapshot["defects"]
     notes = snapshot["functional_notes"]
-    basis = evidence_key(product["article_id"], defects, notes, packet, snapshot["photos"])
+    basis = evidence_key(product["article_id"], defects, notes, packet, snapshot["photos"],
+                         snapshot.get("missing_qty"), snapshot.get("damaged_qty"))
     suggested, reasons, unsure = suggest_grade(defects, notes, product, assumptions)
     saved = st.session_state.get("valuation") or {}
     confirmed = saved if saved.get("findings") == basis else None
     receipt = case.get("refund_receipt") or saved.get("refund_issued")
+    recount = st.session_state.pop("fitting_recheck", None) == case["case_id"]
     with st.container(key="valuation_form", border=True):
         if receipt:
             amount = receipt.get("amount", saved.get("offer"))
@@ -585,15 +587,28 @@ def _valuation_form(store, catalog, case, product, photos, packet, *, inspection
         seller = has_seller(case)
         st.subheader("Condition grade and buyback offer" if seller else "Condition grade")
         gaps = release_gaps(product, packet)
-        if saved.get("grade") and not confirmed:
-            st.warning("The evidence changed. Confirm the grade again after the physical checks.")
+        issues = fitting_issues(snapshot.get("missing_qty", {}), snapshot.get("damaged_qty", {}))
+        if (packet or {}).get("fitting_issues", {}) != issues:
+            st.warning("Confirm the revised count in Check fittings before grading.")
+            return
         if (gaps or snapshot.get("pending_inspection") or not snapshot["identity_confirmed"]
                 or packet["assessments"][-1]["photos"] != snapshot["photos"]):
-            st.info("Complete the physical checks for the current photos before confirming the grade.")
+            if recount:
+                st.warning("The fittings count changed. Review the outstanding checks before confirming the grade.")
+            else:
+                st.info("Complete the physical checks for the current photos before confirming the grade.")
             return
 
         st.markdown("**1 · Condition grade**")
-        st.info(f"Suggested from the findings: **{grade_label(assumptions, suggested)}** · {' '.join(reasons)}")
+        if saved.get("grade") and not confirmed:
+            st.warning("The evidence changed. Confirm the grade again.")
+        if issues:
+            st.info("Fittings to replace · " + " · ".join(
+                f"{part} — {m} missing, {d} damaged" for part, (m, d) in issues.items()))
+            st.caption(f"Suggested grade excluding fittings · {grade_label(assumptions, suggested)}. "
+                       "Consider the replacement list before confirming.")
+        else:
+            st.info(f"Suggested from the findings: **{grade_label(assumptions, suggested)}** · {' '.join(reasons)}")
         if unsure:
             st.caption("At least one AI finding is uncertain. Check it on the item before you confirm.")
         epoch = st.session_state.epoch
@@ -633,7 +648,7 @@ def _valuation_form(store, catalog, case, product, photos, packet, *, inspection
                            f"{currency} {high:,.2f} needs no reason.")
             offer_key = f"offer_{epoch}_{case['case_id']}_{grade}"
             if offer_key not in st.session_state:
-                keep = saved.get("grade") == grade and saved.get("offer") is not None
+                keep = confirmed and saved.get("grade") == grade and saved.get("offer") is not None
                 st.session_state[offer_key] = float(saved["offer"]) if keep else default
             offer = st.number_input(f"Buyback offer ({currency})", min_value=0.0, step=0.5, key=offer_key)
             outside = offer is None or low is None or not (low - 0.005 <= offer <= high + 0.005)

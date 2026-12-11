@@ -4,7 +4,7 @@ from uuid import uuid4
 
 from recovery.decisions import describes_operating_fault
 from recovery.ownership import assignments, local_checks, local_defects, local_photos, scope_pending
-from recovery.release import OPTIONAL_REQUIREMENTS, minimum_requirements
+from recovery.release import OPTIONAL_REQUIREMENTS, PREVIOUS_PANEL_WORDING, minimum_requirements
 
 
 def check_title(check):
@@ -48,7 +48,10 @@ def release_gaps(product, packet):
     except ValueError as exc:
         return [*gaps, {"request": str(exc)}]
     for rule, condition in requirements.items():
-        if not any(c.get("requirement") == rule and c.get("catalogue_condition") == condition for c in checks):
+        accepted = {condition}
+        if rule in PREVIOUS_PANEL_WORDING:
+            accepted.add(PREVIOUS_PANEL_WORDING[rule])
+        if not any(c.get("requirement") == rule and c.get("catalogue_condition") in accepted for c in checks):
             gaps.append({"requirement": rule, "request": condition})
     return gaps
 

@@ -7,7 +7,7 @@ from recovery.evidence import check_title, cleared, outstanding
 from recovery.ownership import BACKGROUND, CURRENT, SHARED, UNKNOWN, assignments, entries, local_checks, local_photos, scope_pending
 from recovery.presentation import buffered_text, case_label, reference_thumbnail, zoom_image
 from recovery.review import ReviewConflict
-from recovery.release import OPTIONAL_REQUIREMENTS
+from recovery.release import FITTING_REQUIREMENTS, OPTIONAL_REQUIREMENTS
 
 
 def show_evidence(packet, store=None, *, location="assessment"):
@@ -227,6 +227,9 @@ def check_form(store, case_id, packet, location):
                 "disposition_review": "Check the item's condition and how it works. Record what you tested and what you could not verify.",
             }.get(check.get("requirement"), check["request"])
             st.write(instruction)
+            if packet.get("fitting_issues") and check.get("requirement") in FITTING_REQUIREMENTS and check["status"] == "pending":
+                st.info("Verify the current count and document what needs replacement. " + " · ".join(
+                    f"{part} — {m} missing, {d} damaged" for part, (m, d) in packet["fitting_issues"].items()))
             if check.get("findings"):
                 last = check["findings"][-1]
                 st.caption(f"Last recorded by {last['employee']} · {last['finding']}")

@@ -29,9 +29,10 @@ Open [the local workbench](http://127.0.0.1:8501). The loopback demo accepts any
 
 1. Select **Scan new item** and enter article number `20275814`. Set **Item source** to **Customer buyback**, check the KALLAX match and select **Confirm match**.
 2. Under **Photos & condition**, record a stain on the top panel. Record the physical checks, then select **Confirm grade and offer**. Use **Refund card issued** only to simulate a completed payout. Use only synthetic or authorized images.
-3. Open **Check fittings**. Record two missing wooden dowels, part `101339`, and confirm the count.
+3. Open **Check fittings**. Record two missing wooden dowels, part `101339`, and confirm the count. Recheck the fittings and confirm the grade again, then continue with the same count. A previously issued refund remains on file.
 4. In **Choose action**, compare the available routes and their estimated costs. An unresolved check can send the item to inspection.
 5. In **Hand off**, save the selected route as a draft. Review the details before approving it. Approval reserves any parts the route requires.
+6. In **Team work orders**, confirm receipt and start work. For a repair, record a successful final inspection before closing the order. Closure records the reserved fittings as used.
 
 For a scanner test, use the [sample LENNART QR label](tests/fixtures/lennart-label-qr.png) with **Scan label**. It identifies article `303.261.77`.
 
@@ -67,6 +68,8 @@ RECOVERY_MODEL_BACKEND=api python -m streamlit run app.py
 ```
 
 Alternatively, `RECOVERY_MODEL_BACKEND=codex` selects a separately installed and authenticated Codex CLI. Either backend can send photos, case notes, questions and tool results to an external service. Use only data you have permission to share. Setting `RECOVERY_OFFLINE=1` disables model access even when a backend is selected.
+
+If a photo review times out, Scout retries the current photo set once. The request timeout is 50 seconds per attempt. Both attempts may incur provider charges. If both time out, the photos remain available for a manual retry or a staff inspection.
 
 ## Practice and timed study
 

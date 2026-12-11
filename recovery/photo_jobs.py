@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
+from time import time
 
 import streamlit as st
 
@@ -48,7 +49,17 @@ def _schedule(store, case_id, kind, job_id):
                     raise ValueError(f"Restore or replace {label} before retrying.")
                 photos.append(dict(label=label, bytes=raw, digest=digest))
             run = llm.guide_photos if kind == "guidance" else llm.assess_photos
-            result = run(photos, request["product"], **request["options"])
+            try:
+                result = run(photos, request["product"], **request["options"])
+            except llm.PhotoTimeout:
+                if kind != "review" or not store.retry_photo_timeout(case_id, kind, job_id):
+                    raise
+                try:
+                    result = run(photos, request["product"], **request["options"])
+                except llm.PhotoTimeout as exc:
+                    raise llm.AgentUnavailable(
+                        "Both attempts timed out. Your photos are saved. Retry or continue with the staff checklist."
+                    ) from exc
             store.finish_photo_job(case_id, kind, job_id, result=result)
         except Exception as exc:
             store.finish_photo_job(case_id, kind, job_id, error=str(exc) or type(exc).__name__)
@@ -67,6 +78,8 @@ def review_status(store, case_id, kind, fingerprint):
     if not job["metadata"].get("started_at"):
         st.caption("Photo review queued." if kind == "review" else "Photo guidance queued.")
     elif kind == "review":
-        st.status("Reviewing photos. You can check fittings while this runs.", state="running")
+        elapsed = max(0, int(time() - job["metadata"]["started_at"]))
+        phase = "First attempt timed out. Retrying once" if job["metadata"].get("retry_at") else "Reviewing photos"
+        st.status(f"{phase} · {elapsed}s elapsed. You can check fittings while you wait.", state="running")
     else:
         st.caption("Checking whether another photo would help. You can continue.")

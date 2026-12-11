@@ -82,7 +82,8 @@ def valuation_matches(snapshot, valuation):
     if not valuation or valuation.get("grade") not in GRADES or not valuation.get("confirmed_by"):
         return False
     return valuation.get("findings") == evidence_key(snapshot["article_id"], snapshot["defects"],
-        snapshot["functional_notes"], snapshot.get("photo_evidence"), snapshot.get("photos", {}))
+        snapshot["functional_notes"], snapshot.get("photo_evidence"), snapshot.get("photos", {}),
+        snapshot.get("missing_qty"), snapshot.get("damaged_qty"))
 
 
 def handoff_blocker(case, snapshot, route):

@@ -246,7 +246,7 @@ def _order_details(catalog, store, current_row, case=None, product=None):
         with st.expander("Inspection evidence at hand-off"):
             show_conclusions(saved["inspection_conclusions"])
     if current_row["status"] in ("approved", "inspection", "in_progress"):
-        st.write(f"Destination · {current_row.get('department') or current_row['assignee']}")
+        st.write(f"Destination · {team_for(current_row['route_id'])}")
         if current_row.get("received_by"):
             st.caption(f"Received by {current_row['received_by']} · {current_row['received_at']}")
         elif st.button("Confirm receipt", key=f"receive_{current}"):
@@ -261,6 +261,8 @@ def _order_details(catalog, store, current_row, case=None, product=None):
     if any(event.get("employee") for event in current_row["history"]):
         with st.expander("Work order activity"):
             for event in reversed(current_row["history"]):
+                if event.get("final_check"):
+                    st.caption(f"Final repair check passed · {event['final_check']['employee']}")
                 st.text(" · ".join(filter(None, (event["at"], event.get("employee") or event.get("inspector"),
                                                 event.get("note")))))
     result = last_inspection(current_row)
@@ -411,6 +413,7 @@ def _update_order_status(store, order, transitions, allocations):
     repair = order["route_id"] == "clean_and_repair"
     close_label = "Complete repair and close order" if repair else "Complete work and close order"
     target = None
+    final_check = False
     ledger = ""
     harvest = order["route_id"] == "recover_parts"
     if harvest and order["status"] in ("approved", "in_progress"):
@@ -420,15 +423,20 @@ def _update_order_status(store, order, transitions, allocations):
         reserved = sum(row["qty"] for row in allocations if row["state"] == "reserved")
         if reserved:
             st.caption(f"Closing this order records {reserved} reserved fitting{'s' if reserved != 1 else ''} as used.")
+        final_check = repair and st.checkbox(
+            "I inspected the repaired item and it passed the final check.",
+            key=f"final_check_{ticket_id}_{revision}_{st.session_state.staff_account}",
+        )
+        block_close = (harvest and not ledger) or (repair and not final_check)
         if "in_progress" in transitions:
             if _step_actions().button("Start repair" if repair else "Start work", type="primary", key=f"start_{ticket_id}_{revision}"):
                 target = "in_progress"
             # Work already carried out can still be closed directly.
             with st.expander("Work already finished?"):
-                if st.button(close_label, disabled=harvest and not ledger, key=f"finish_{ticket_id}_{revision}"):
+                if st.button(close_label, disabled=block_close, key=f"finish_{ticket_id}_{revision}"):
                     target = "closed"
         elif "closed" in transitions:
-            if _step_actions().button(close_label, disabled=harvest and not ledger, type="primary", key=f"finish_{ticket_id}_{revision}"):
+            if _step_actions().button(close_label, disabled=block_close, type="primary", key=f"finish_{ticket_id}_{revision}"):
                 target = "closed"
     elif "draft" in transitions:
         with st.expander("Reopen work order"):
@@ -438,7 +446,8 @@ def _update_order_status(store, order, transitions, allocations):
     if target:
         try:
             store.update_status(ticket_id, target, note="Updated from the desk", expected_revision=revision,
-                                actor=st.session_state.staff_account, stock_ledger_ref=ledger)
+                                actor=st.session_state.staff_account, stock_ledger_ref=ledger,
+                                final_check=target == "closed" and final_check)
         except ReviewConflict as exc:
             st.warning(str(exc))
         else:

@@ -53,7 +53,7 @@ class TicketApprovalTest(unittest.TestCase):
     def test_new_intake_photo_blocks_an_older_draft(self):
         item = self.store.receive(["202.758.14"], confirmed=True, registered_by="desk")[0]
         identity = {key: item[key] for key in ("intake_id", "component_id", "seller_claims")}
-        review = self.review(item["case_id"], seller_source=None, **identity)
+        review = self.review(item["case_id"], seller_source=None, missing_qty={}, **identity)
         draft = self.store.write_review(review)
         self.store.update_intake_photos(item["case_id"], {}, {"New photo": self.store.archive_photo(b"detail")})
         with self.assertRaisesRegex(ReviewConflict, "New photo"):
@@ -61,10 +61,19 @@ class TicketApprovalTest(unittest.TestCase):
         self.assertEqual(self.store.get(draft["ticket_id"])["status"], "draft")
         self.assertFalse(self.store.allocations(draft["ticket_id"]))
 
+    def test_legacy_department_upgrade_preserves_named_assignee(self):
+        order = self.store.write_review(self.review(), approve=True, actor="intake")
+        with closing(sqlite3.connect(self.store.path)) as db, db:
+            db.execute("PRAGMA user_version=3")
+            db.execute("UPDATE tickets SET department='Repair bench', assignee='technician'")
+        reopened = TicketStore(self.store.path, self.root).get(order["ticket_id"])
+        self.assertEqual(reopened["department"], "Recovery workshop")
+        self.assertEqual(reopened["assignee"], "technician")
+
     def test_department_receipt_has_one_recipient_per_handoff(self):
         order = self.store.write_review(self.review(), approve=True, actor="intake")
         key = order["ticket_id"]
-        self.assertEqual(order["department"], "Repair bench")
+        self.assertEqual(order["department"], "Recovery workshop")
         self.store.receive_order(key, "technician", order["revision"])
         self.store.receive_order(key, "technician", order["revision"])
         with self.assertRaises(ReviewConflict):
@@ -88,7 +97,11 @@ class TicketApprovalTest(unittest.TestCase):
     def test_completion_consumes_once_and_reopen_requires_new_approval(self):
         self.set_stock(4)
         ticket = self.store.write_review(self.review(), approve=True)
-        closed = self.store.update_status(ticket["ticket_id"], "closed", expected_revision=1)
+        with self.assertRaisesRegex(ReviewConflict, "final repair check"):
+            self.store.update_status(ticket["ticket_id"], "closed", actor="bench", expected_revision=1)
+        self.assertEqual(self.store.reserved_qty(), {"101339": 2})
+        closed = self.store.update_status(ticket["ticket_id"], "closed", expected_revision=1, actor="bench", final_check=True)
+        self.assertEqual(closed["history"][-1]["final_check"]["employee"], "bench")
         self.assertEqual(self.store.update_status(ticket["ticket_id"], "closed"), closed)
         self.assertEqual(self.store.reserved_qty(), {})
         self.assertEqual(self.store.unavailable_qty(), {"101339": 2})
@@ -217,7 +230,7 @@ class TicketApprovalTest(unittest.TestCase):
         self.store.update_status(active["ticket_id"], "in_progress")
         self.assertEqual(self.store.repair_capacity_free(catalog), 0)
         self.assertFalse(route_by_id(self.store.evaluate(waiting["review"]["inspection"], catalog), "clean_and_repair")["eligible"])
-        self.store.update_status(active["ticket_id"], "closed")
+        self.store.update_status(active["ticket_id"], "closed", actor="bench", final_check=True)
         self.assertEqual(self.store.repair_capacity_free(catalog), 1)
         self.store.write_review(waiting["review"], ticket_id=waiting["ticket_id"], expected_revision=1, approve=True)
         self.store.update_status(waiting["ticket_id"], "cancelled")

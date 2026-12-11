@@ -2,8 +2,8 @@
 
 PROFILES = {
     "panel_unit": {
-        "identity_fittings": "The label matches the article or variant and all specified fittings are present and correctly installed.",
-        "panel_integrity": "Inspection below and around the damaged finish finds intact panel material, core and joints with no deeper damage.",
+        "identity_fittings": "Check the label and installed fittings against the count. Document missing or damaged fittings for replacement.",
+        "panel_integrity": "Check panel faces, edges, core and joints for damage or swelling. Inspect beneath any visible marks.",
         "assembly_stability": "The assembled unit stands stable and its joints remain secure during inspection.",
     },
     "seat": {
@@ -18,6 +18,12 @@ PROFILES = {
         "frame_shape": "Inspection of the full frame finds no distortion, bending or other damage affecting use.",
         "edge_condition": "All exposed frame and shelf edges are free of sharp projections, burrs or other hazardous damage.",
     },
+}
+
+# Older records retain the wording that staff originally signed off.
+PREVIOUS_PANEL_WORDING = {
+    "identity_fittings": "The label matches the article or variant and all specified fittings are present and correctly installed.",
+    "panel_integrity": "Inspection below and around the damaged finish finds intact panel material, core and joints with no deeper damage.",
 }
 
 LEGACY_RULES = tuple(key for group in PROFILES.values() for key in group)
@@ -37,6 +43,7 @@ PROFILES.update({
                     "drawer_function": "A qualified physical function check confirms the intended configuration operates correctly.",
                     "runner_scope": "Record which runners are physically present and their fit, or document why runners are excluded from this body-only disposition."},
 })
+FITTING_REQUIREMENTS = {"identity_fittings", "component_scope", "specified_washers", "runner_scope", "disposition_review"}
 OPTIONAL_REQUIREMENTS = {"runner_scope"}
 GENERIC_CHECK = {"disposition_review": "Record a physical condition and fitting-scope inspection for the intended disposition, including any unknown fittings."}
 

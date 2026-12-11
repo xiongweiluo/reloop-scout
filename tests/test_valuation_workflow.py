@@ -39,6 +39,39 @@ class ValuationWorkflowTests(unittest.TestCase):
         self.assertEqual(grade([dict(mark, observation_group=str(i)) for i in range(3)]), "well_used")
         self.assertEqual(grade([dict(mark, photo_label="one view")] * 3), "well_used")
 
+    def test_recount_requires_new_signoff_without_reissuing_refund(self):
+        article = "202.758.14"
+        case = self.store.receive([article], confirmed=True, registered_by=self.staff, origin="customer_buyback")[0]
+        cid = case["case_id"]
+        packet = self.store.start_staff_checks(cid, article, {}, 0)
+        for check in packet["checks"]:
+            packet = self.store.record_check(cid, check["id"], "verified", self.staff, "Initial check", packet["revision"])
+        app = staff_app(str(self.root / "app.py")).run()
+        app.button(key="resume_" + cid).click().run()
+        app.button(key="nav_2").click().run()
+        app.button(key="confirm_valuation").click().run()
+        app.button(key="refund_issued").click().run()
+        initial = self.store.component(cid)
+        app.button(key="nav_3").click().run()
+        next(w for w in app.number_input if w.label == "Missing").set_value(2).run()
+        next(b for b in app.button if b.label == "Confirm count and continue").click().run()
+        self.assertFalse(app.exception)
+        self.assertEqual(app.session_state.step, 2)
+        self.assertFalse(any(b.key == "confirm_valuation" for b in app.button))
+        packet = self.store.photo_evidence(cid)
+        pending = [c for c in packet["checks"] if c["status"] == "pending"]
+        self.assertEqual([c["requirement"] for c in pending], ["identity_fittings"])
+        self.store.record_check(cid, pending[0]["id"], "verified", self.staff, "Two dowels missing", packet["revision"])
+        app.run()
+        self.assertTrue(any("2 missing" in w.value for w in app.info))
+        self.assertFalse(any("No defects recorded" in w.value for w in app.info))
+        app.button(key="confirm_valuation").click().run()
+        self.assertFalse(app.exception)
+        updated = self.store.component(cid)
+        self.assertNotEqual(initial["confirmed_valuation"]["findings"], updated["confirmed_valuation"]["findings"])
+        self.assertEqual(initial["refund_receipt"], updated["refund_receipt"])
+        self.assertFalse(any(b.key == "refund_issued" for b in app.button))
+
     def test_failed_check_revokes_offer_and_preserves_issued_receipt(self):
         case = self.store.receive([self.article], confirmed=True, registered_by=self.staff, origin="customer_buyback")[0]
         cid = case["case_id"]

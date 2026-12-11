@@ -81,6 +81,20 @@ class RecoveryDeskTest(unittest.TestCase):
         self.click("Check fittings")
         self.click("Confirm count and continue")
 
+    def confirm_revised_count(self):
+        self.click("Confirm count and continue")
+        self.assertEqual(self.app.session_state.step, 2)
+        packet = self.store.photo_evidence(self.app.session_state.loaded_case)
+        pending = [check for check in packet["checks"] if check["status"] == "pending"]
+        self.assertEqual([c["requirement"] for c in pending], ["identity_fittings"])
+        next(w for w in self.app.selectbox if w.label == "Condition check").select(pending[0]["id"]).run()
+        next(w for w in self.app.text_area if w.label == "What did you check and find?").set_value(
+            "Recounted installed parts and verified the updated replacement list.")
+        next(w for w in self.app.radio if w.label == "Check result").set_value("verified")
+        self.click("Record check finding")
+        self.click("Check fittings")
+        self.click("Confirm count and continue")
+
     def test_catalogue_switch_and_numbered_photos_use_the_selected_case(self):
         self.app.button(key="nav_1").click().run()
         self.assertNotIn("Confirm match", [b.label for b in self.app.button])
@@ -131,6 +145,8 @@ class RecoveryDeskTest(unittest.TestCase):
         self.click("Start repair")
         self.assertEqual(self.store.get("RT-001")["status"], "in_progress")
         self.assertEqual(self.store.reserved_qty(), {"101339": 2})
+        self.assertTrue(next(b for b in self.app.button if b.label == "Complete repair and close order").disabled)
+        next(w for w in self.app.checkbox if w.label.startswith("I inspected the repaired")).set_value(True).run()
         self.click("Complete repair and close order")
         self.assertEqual(self.store.get("RT-001")["status"], "closed")
         self.assertEqual(self.store.reserved_qty(), {})
@@ -197,7 +213,7 @@ class RecoveryDeskTest(unittest.TestCase):
         self.click("Go to fittings count")
         epoch = self.app.session_state.epoch
         self.assertEqual(self.app.number_input(key=f"miss_{epoch}_202.758.14_101339").value, 0)
-        self.click("Confirm count and continue")
+        self.confirm_revised_count()
 
         self.click("Continue to hand off")
         self.click("Save draft")
@@ -213,7 +229,7 @@ class RecoveryDeskTest(unittest.TestCase):
         self.assertTrue(self.app.session_state[f"check_saved_{self.app.session_state.epoch}"])
         self.app.number_input(key="miss_1_202.758.14_101339").set_value(3).run()
         self.assertFalse(self.app.session_state[f"check_saved_{self.app.session_state.epoch}"])
-        self.click("Confirm count and continue")
+        self.confirm_revised_count()
         self.click("Continue to hand off")
         self.click("Save draft")
         self.send()
@@ -242,6 +258,8 @@ class RecoveryDeskTest(unittest.TestCase):
         self.send()
         self.team()
         self.click("Start repair")
+        self.assertTrue(next(b for b in self.app.button if b.label == "Complete repair and close order").disabled)
+        next(w for w in self.app.checkbox if w.label.startswith("I inspected the repaired")).set_value(True).run()
         self.click("Complete repair and close order")
         self.click("Reopen as draft")
         self.click("Open item")
@@ -249,7 +267,7 @@ class RecoveryDeskTest(unittest.TestCase):
         epoch = self.app.session_state.epoch
         self.assertEqual(self.app.number_input(key=f"miss_{epoch}_202.758.14_101339").value, 0)
         self.app.number_input(key=f"dmg_{epoch}_202.758.14_104321").set_value(1).run()
-        self.click("Confirm count and continue")
+        self.confirm_revised_count()
         self.click("Continue to hand off")
         self.click("Save draft")
         self.assertEqual(self.store.reserved_qty(), {})
@@ -281,13 +299,15 @@ class RecoveryDeskTest(unittest.TestCase):
         self.assertEqual(self.app.number_input(key=f"dmg_{epoch}_202.758.14_104321").value, 0)
         self.assertEqual(self.store.unavailable_qty(), {"101339": 2})
         self.app.number_input(key=f"dmg_{epoch}_202.758.14_100372").set_value(1).run()
-        self.click("Confirm count and continue")
+        self.confirm_revised_count()
         self.click("Continue to hand off")
         self.click("Save draft")
         self.send()
         self.team()
         self.click("Start repair")
         unavailable = self.store.unavailable_qty()
+        self.assertTrue(next(b for b in self.app.button if b.label == "Complete repair and close order").disabled)
+        next(w for w in self.app.checkbox if w.label.startswith("I inspected the repaired")).set_value(True).run()
         self.click("Complete repair and close order")
         self.assertIn("Recorded as used at completion: 1 × Bracket screw (100372)",
                       [notice.value for notice in self.app.success])

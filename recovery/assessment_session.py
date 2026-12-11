@@ -302,6 +302,7 @@ def _reset(case: dict, catalog: Catalog, store) -> None:
     st.session_state.loaded_case = case["case_id"]
     st.session_state.epoch = int(st.session_state.epoch) + 1
     st.session_state.step = 0
+    st.session_state.reported_missing = case.get("reported_missing", [])
     st.session_state.current_credit = case.get("buyback_credit")
     st.session_state.sale_prices = {}
     st.session_state.valuation = {}
@@ -483,8 +484,11 @@ def _ordered_photos() -> list[dict]:
 
 
 def _findings_key() -> str:
+    article = st.session_state.article_id
+    missing, damaged = _quantities({"article_id": article, "reported_missing": st.session_state.get("reported_missing", [])}, article)
     return evidence_key(st.session_state.article_id, st.session_state.defects, st.session_state.functional_notes,
-                        st.session_state.get("photo_evidence"), {k: p["digest"] for k, p in st.session_state.photos.items()})
+                        st.session_state.get("photo_evidence"), {k: p["digest"] for k, p in st.session_state.photos.items()},
+                        missing, damaged)
 
 
 def _valuation_confirmed() -> dict | None:

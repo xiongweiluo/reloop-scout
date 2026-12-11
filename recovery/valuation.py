@@ -16,9 +16,22 @@ import json
 from recovery.schemas import finding_groups, normalize_defect
 
 
-def evidence_key(article, defects, notes, packet, photos):
+def fitting_issues(missing, damaged):
+    """Represent only discrepancies. An all-zero count is equivalent to no issues."""
+    return {key: [missing.get(key, 0), damaged.get(key, 0)] for key in sorted(missing.keys() | damaged.keys())
+            if missing.get(key) or damaged.get(key)}
+
+
+def counted_issues(rows):
+    return fitting_issues({r["Number"]: r["Missing"] for r in rows},
+                          {r["Number"]: r["Damaged"] for r in rows})
+
+
+def evidence_key(article, defects, notes, packet, photos, missing=None, damaged=None):
     observations = sorted(json.dumps(normalize_defect(d), sort_keys=True) for d in defects)
     basis = [article, observations, (notes or "").strip(), (packet or {}).get("revision", 0), photos]
+    if issues := fitting_issues(missing or {}, damaged or {}):
+        basis.append(issues)
     return hashlib.sha256(json.dumps(basis, sort_keys=True).encode()).hexdigest()
 
 

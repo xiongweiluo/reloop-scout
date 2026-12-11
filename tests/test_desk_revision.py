@@ -4,14 +4,16 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
+from openai import APITimeoutError
 from PIL import Image
 
+from recovery import llm
 from recovery.catalog import Catalog
 from recovery.evidence import add_assessment, release_gaps
 from recovery.llm import assess_photos, guide_photos
-from recovery.photo_jobs import photo_fingerprint
+from recovery.photo_jobs import photo_fingerprint, start_photo_job
 from recovery.photo_match import photo_candidates
 from recovery.photo_review_ui import finding_groups
 from recovery.review import approved_decision, decision_comparison, evaluate_snapshot, order_state, ticket_review
@@ -27,6 +29,54 @@ class DeskRevisionTest(unittest.TestCase):
         self.path = Path(directory.name) / "orders.db"
         self.store = TicketStore(self.path, ROOT)
         self.catalog = Catalog.load(ROOT)
+
+    def test_api_timeout_is_handled_by_the_worker_only(self):
+        photos = [{"label": "Front", "bytes": b"image"}]
+        with (patch.object(llm, "offline_mode", return_value=False),
+              patch.object(llm, "codex_mode", return_value=False),
+              patch.object(llm, "_jpeg_data_url", return_value="data:image/jpeg;base64,AA=="),
+              patch.object(llm, "_client") as client):
+            options = client.return_value.with_options
+            create = options.return_value.responses.create
+            create.side_effect = APITimeoutError(request=Mock(headers={}))
+            with self.assertRaises(llm.PhotoTimeout):
+                llm._ask_with_photos(photos, "inspect", "", "review", {})
+            options.assert_called_once_with(timeout=50, max_retries=0)
+            create.assert_called_once()
+
+    def test_review_timeout_retries_saved_photo_once(self):
+        for case, last, status in (("ok", {"summary": "OK"}, "ready"),
+                                   ("slow", llm.PhotoTimeout(), "failed"),
+                                   ("invalid", None, "failed")):
+            first = ValueError("Invalid input") if case == "invalid" else llm.PhotoTimeout()
+            with self.subTest(case=case), patch.object(llm, "assess_photos", side_effect=[first, last]) as run:
+                with ThreadPoolExecutor(max_workers=1) as pool, patch("recovery.photo_jobs.review_workers", return_value=pool):
+                    start_photo_job(self.store, case, "review", "fp", {}, [{"label": "Front", "bytes": b"front"}],
+                                    {"article_id": "202.758.14"})
+                job = self.store.photo_job(case, "review")
+                self.assertEqual(job["status"], status)
+                if case == "invalid":
+                    run.assert_called_once()
+                    self.assertNotIn("retry_at", job["metadata"])
+                    continue
+                self.assertEqual(run.call_count, 2)
+                self.assertEqual(run.call_args_list[0], run.call_args_list[1])
+                self.assertIn("retry_at", job["metadata"])
+                self.assertEqual(self.store.archived_photo(run.call_args.args[0][0]["digest"]), b"front")
+                if case == "slow":
+                    self.assertIn("Both attempts timed out", job["error"])
+                    self.assertIsNotNone(self.store.claim_photo_job(case, "review", "fp", {}, retry=True))
+                else:
+                    self.assertEqual(job["result"], last)
+
+    def test_retry_requires_current_job_and_only_one_claim(self):
+        claim = self.store.claim_photo_job
+        old = claim("door", "review", "old", {})
+        current = claim("door", "review", "new", {})
+        retry = self.store.retry_photo_timeout
+        self.assertFalse(retry("door", "review", old))
+        self.assertTrue(retry("door", "review", current))
+        self.assertFalse(retry("door", "review", current))
 
     def test_photo_revision_reopens_only_the_current_job(self):
         photos = [{"label": "Album photo 1", "digest": "a"}]

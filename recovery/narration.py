@@ -60,7 +60,6 @@ def desk_note(
                 "under Review work order. Sending an item to inspection reserves no fittings.")
     if step == "ticket":
         return (
-            "Save a draft to return to it later. Approval sends the work order to the team and reserves the listed parts. "
-            "The item is not released for sale until inspection is closed."
+            "Review the proposed handoff. Approval sends the order to the receiving team and reserves any required fittings."
         )
     return "Check the staff notes, then match the product to its furniture label."
