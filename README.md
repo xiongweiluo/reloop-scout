@@ -1,18 +1,31 @@
-# ReLoop Scout
-
-**A furniture buyback and recovery workbench for store staff.** Match a returned item, document its condition, compare recovery options and hand off a work order. The core workflow runs locally with Python, Streamlit and SQLite. AI assistance is optional.
-
 <p align="center">
-  <img src="data/catalogue/202.758.14.jpg" width="23%" alt="Four-compartment shelving unit">
-  <img src="data/catalogue/004.735.46.jpg" width="23%" alt="White drawer unit">
-  <img src="data/catalogue/502.146.78.jpg" width="23%" alt="Open metal shelving">
+  <a href="https://raw.githubusercontent.com/xiongweiluo/reloop-scout/main/docs/media/reloop-scout.mp4">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/cover.webp">
+      <img src="docs/media/return.webp" alt="ReLoop Scout follows a red chair from a photo review to a staff stability check and an illustrative CHF 20 offer." width="100%">
+    </picture>
+  </a>
 </p>
 
-Suppose a shelf has a stain and two missing dowels. A photo can show the stain. Someone still needs to count the fittings and check that the shelf is stable. Scout keeps those observations and outstanding checks separate so staff can see what remains to be verified.
+<p align="center">
+  <strong><a href="https://raw.githubusercontent.com/xiongweiluo/reloop-scout/main/docs/media/reloop-scout.mp4">▶ Watch the 49-second demo</a></strong> &nbsp; · &nbsp;
+  <a href="#quick-start">Run locally</a> &nbsp; · &nbsp;
+  <a href="#two-missing-dowels">Try a return</a> &nbsp; · &nbsp;
+  <a href="#inside-scout">Agent design</a> &nbsp; · &nbsp;
+  <a href="#testing">Tests</a>
+</p>
 
-## Run locally
+# ReLoop Scout
 
-Tested with Python 3.13. From a macOS or Linux terminal with access to the repository, run
+**Can this chair go back on the sales floor?** A photo shows the paint wearing off. It tells you very little about whether the joint will hold.
+
+ReLoop Scout helps store staff inspect returned furniture, calculate a buyback offer and decide what happens next. Scout flags what it can see and asks for a hands-on check. Staff choose a route and approve the work order.
+
+The [short film](docs/media/reloop-scout.mp4) follows the chair, then goes behind the scenes to show how Scout calls tools. It has on-screen English text and no audio. The chair and its CHF 20 offer illustrate the idea. The hands-on example below uses a shelf from the bundled catalogue.
+
+## Quick start
+
+The full staff workflow runs locally **without an API key**. These commands use Python 3.13 on macOS or Linux.
 
 ```sh
 git clone https://github.com/xiongweiluo/reloop-scout.git
@@ -23,79 +36,122 @@ python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Open [the local workbench](http://127.0.0.1:8501). The loopback demo accepts any nonempty staff ID and a made-up password. Use a fictional ID such as `demo-staff` and keep this preview on your own computer.
+Open [the workbench](http://127.0.0.1:8501) and sign in with a fictional staff ID such as `demo-staff` and any made-up password. Keep the demo on your own computer. Its local sign-in is for practice.
 
-### Try a shelf return
+## Two missing dowels
 
-1. Select **Scan new item** and enter article number `20275814`. Set **Item source** to **Customer buyback**, check the KALLAX match and select **Confirm match**.
-2. Under **Photos & condition**, record a stain on the top panel. Record the physical checks, then select **Confirm grade and offer**. Use **Refund card issued** only to simulate a completed payout. Use only synthetic or authorized images.
-3. Open **Check fittings**. Record two missing wooden dowels, part `101339`, and confirm the count. Recheck the fittings and confirm the grade again, then continue with the same count. A previously issued refund remains on file.
-4. In **Choose action**, compare the available routes and their estimated costs. An unresolved check can send the item to inspection.
-5. In **Hand off**, save the selected route as a draft. Review the details before approving it. Approval reserves any parts the route requires.
-6. In **Team work orders**, confirm receipt and start work. For a repair, record a successful final inspection before closing the order. Closure records the reserved fittings as used.
+<img align="right" src="data/catalogue/202.758.14.jpg" alt="White four-compartment KALLAX shelving unit" width="26%">
 
-For a scanner test, use the [sample LENNART QR label](tests/fixtures/lennart-label-qr.png) with **Scan label**. It identifies article `303.261.77`.
+A customer brings in a **KALLAX** shelf. The panels look fine. Halfway through intake, you find two wooden dowels are missing. Can the workshop take the job?
 
-## How Scout works
+1. **Identify the shelf.** Select **Scan new item**, enter `20275814`, choose **Customer buyback** and confirm the match.
+2. **Inspect it.** Open the condition checklist. Record the label, panel and stability checks for this fictional return. Confirm the grade and offer. **Refund card issued** simulates a payout.
+3. **Change the count.** In **Check fittings**, mark two units of part `101339` as missing. Confirm the count. Scout reopens the affected check. Document the shortage, reconfirm the grade and continue with the same count. Any issued refund stays on file.
+4. **Hand it off.** Compare the options and select **Clean and repair** if eligible. Save a draft, review it and send it to the **Recovery workshop**.
+5. **Close the loop.** In **Team work orders**, confirm receipt, start the repair and record a successful final inspection before closing.
 
-```mermaid
-flowchart LR
-    S[Staff] --> UI[Streamlit workbench]
-    UI --> P[Python workflow]
-    P --> C[(JSON catalogue and rules)]
-    P <--> DB[(SQLite orders and stock movements)]
-    P --> F[Local evidence files]
-    UI <-->|Optional review and chat| A[Scout]
-    A <-->|Tool calls and results| P
-    S -->|Approve a draft| P
-```
+<br clear="right">
 
-| Responsibility | Implementation |
+On a fresh database, watch what happens to part `101339` at each step.
+
+| Workshop stock | Available | Reserved | Used |
+| --- | ---: | ---: | ---: |
+| Staff look up the dowels | 40 | 0 | 0 |
+| Scout saves a requested draft | 40 | 0 | 0 |
+| Staff approve the repair | 38 | 2 | 0 |
+| The workshop closes the order | 38 | 0 | 2 |
+
+Want to try the scanner? Open the [sample QR label](tests/fixtures/lennart-label-qr.png) on a second screen and choose **Scan label**. It identifies the LENNART drawer unit, article `303.261.77`.
+
+## Inside Scout
+
+![Streamlit sends photos for structured review and staff questions to an agent with seven Python tools. Staff verify findings and approve orders. SQLite stores orders and reservations.](docs/media/architecture.webp)
+
+The diagram shows the optional OpenAI API setup. Both agent roles use the same [Python integration](recovery/llm.py).
+
+- **Photo assessment** turns an image and product context into findings tied to the source photo. Staff record physical checks separately, including anything they cannot verify.
+- **Workbench assistance** uses the open case to select from seven tools. Ask *“How many wooden dowels are available?”* and Scout can call `check_spare_stock`. Ask it to save the selected route and it can call `create_ticket` for a draft.
+- **Staff approval** triggers a fresh check of the order revision and available parts. [SQLite](recovery/tickets.py) records approval and any reservations in one transaction. The agent has no approval tool.
+
+<details>
+<summary><strong>Explore all seven tools and the rules behind them</strong></summary>
+
+| Staff question or request | Tool |
 | --- | --- |
-| Photo review | [Scout](recovery/llm.py) proposes visible findings and follow-up checks. Staff verify physical conditions. |
-| Tool selection | Scout can read a case, look up a product or fittings list, check stock and resources, compare options, and save a draft on request. |
-| Pricing and routing | [Valuation](recovery/valuation.py) and [decision rules](recovery/decisions.py) compute offers and compare routes using confirmed inputs and demo assumptions. |
-| Approval | The [order store](recovery/tickets.py) checks the current revision and availability before committing approval and any reservations together. Staff control this step. |
+| What have we recorded so far? | `get_case` |
+| Which item matches this number? | `get_product` |
+| Which fittings belong to it? | `get_manual_parts` |
+| How many are available? | `check_spare_stock` |
+| Does the workshop have capacity? | `get_resources` |
+| Which routes are feasible and what would each return? | `evaluate_recovery_options` |
+| Save the route I selected as a draft. | `create_ticket` |
 
-For example, ask **“How many dowels are available?”** in an AI-enabled session. Scout can call `check_spare_stock`. Python starts with 40 units in the sample inventory and subtracts unavailable quantities. The lookup leaves inventory unchanged. The separate `create_ticket` tool saves a draft and cannot approve it.
+[Valuation rules](recovery/valuation.py) turn the confirmed grade into price references. [Routing rules](recovery/decisions.py) compare resale, repair, parts recovery, recycling and inspection. The [sample data](data/) includes 20 articles, seven example cases and illustrative CHF assumptions.
 
-## Optional AI assistance
+</details>
 
-By default the app skips external model calls, even if the machine has an API key or a signed-in Codex client. To use the API, copy `.env.example` to `.env` and set `OPENAI_API_KEY` and `OPENAI_MODEL` locally. Choose a model that supports images, structured output and tool calls. Restart with
+<details>
+<summary><strong>Enable photo review and chat</strong></summary>
+
+Copy [`.env.example`](.env.example) to `.env`. Set `OPENAI_API_KEY` and `OPENAI_MODEL` locally. Choose a model with image input, structured output and tool calling. Restart the app with
 
 ```sh
 RECOVERY_MODEL_BACKEND=api python -m streamlit run app.py
 ```
 
-Alternatively, `RECOVERY_MODEL_BACKEND=codex` selects a separately installed and authenticated Codex CLI. Either backend can send photos, case notes, questions and tool results to an external service. Use only data you have permission to share. Setting `RECOVERY_OFFLINE=1` disables model access even when a backend is selected.
+Alternatively, `RECOVERY_MODEL_BACKEND=codex` uses a separately installed and authenticated Codex CLI. Set `RECOVERY_OFFLINE=1` to disable model calls regardless of the selected backend.
 
-If a photo review times out, Scout retries the current photo set once. The request timeout is 50 seconds per attempt. Both attempts may incur provider charges. If both time out, the photos remain available for a manual retry or a staff inspection.
+Both backends can send images, notes, questions and tool results to an external service. Use only synthetic or authorized data. Each photo review attempt has a 50-second timeout. A timed-out review retries once if it is still current. Both attempts may incur charges. Staff can continue with the checklist if the service is unavailable.
 
-## Practice and timed study
+</details>
 
-The default app opens the animated staff sign-in. Start either optional workspace in a separate terminal from the project root with the virtual environment active.
+<details>
+<summary><strong>Where your data lives</strong></summary>
 
-| Workspace | Launch command |
+| Local path | Contents |
 | --- | --- |
-| Case practice | `RECOVERY_PARTICIPANT_VIEW=practice python -m streamlit run app.py --server.port 8511` |
-| Timed study | `RECOVERY_PARTICIPANT_VIEW=study python -m streamlit run app.py --server.port 8512` |
+| `var/recovery.db` | Intake records, checks, orders and stock movements |
+| `var/evidence-photos/` | Photo evidence linked by content hash |
+| `var/evaluation.db` | Practice and study submissions |
+| `.env`, `.streamlit/secrets.toml` | Local credentials and configuration |
 
-Use a fictional participant code. For an offline trial choose cohort **0**, pilot case **01**. The timer starts when the case opens. The assisted study arm requires an explicitly selected model backend. The optional workspaces have no staff sign-in and should stay on loopback.
+These files persist between sessions. Git ignores them. Keep them private when sharing a demo or a project folder.
 
-The 30 practice cards and five multi-image sets use fictional intake notes and local catalogue illustrations. They exercise the interface and evidence checks. The illustrations show product types, so damage described in the notes still needs verification. The sample scoring rubric covers evidence, physical checks and proposed action. Scores from these exercises cannot reproduce the original study results.
+</details>
 
-To list submissions, run `python -m evaluator.grade`. To score one, append its receipt ID. Answers and scores are stored locally in `var/evaluation.db`. Use fictional data throughout.
+## Testing
 
-## Local data and tests
+The [test suite](tests/) covers inspection, pricing, stock reservations, handoff and model access. It uses test doubles for model calls. The [load simulation](experiments/desk_load.py) exercises 640 registrations and 128 order receipts across four simulated sites using a temporary database.
 
-- [Sample data](data/) includes 20 articles, seven example cases, fittings, starting stock and illustrative CHF pricing assumptions.
-- The app writes records to `var/recovery.db` and images to `var/evidence-photos/`. These files persist between sessions. Keep them private along with `.env` and `.streamlit/secrets.toml`. Git ignores these locations.
-- Run `python -m unittest discover -s tests` from the project root. The suite covers intake, review, pricing, order revisions, stock reservations, staff handoff and model access controls. Model interactions use test doubles.
-- Run `python -m experiments.desk_load` for a concurrent registration and handoff simulation on disposable databases.
-- Run `python -m experiments.vision regression --deck gallery --verify-photos --output var/gallery-audit.jsonl` to check the image hashes offline. Choose a fresh output path each time.
+```sh
+python -m unittest discover -s tests
+python -m experiments.desk_load
+```
+
+<details>
+<summary><strong>Practice cases, timed study and image checks</strong></summary>
+
+Start either workspace from the project root with the virtual environment active.
+
+```sh
+RECOVERY_PARTICIPANT_VIEW=practice python -m streamlit run app.py --server.port 8511
+RECOVERY_PARTICIPANT_VIEW=study python -m streamlit run app.py --server.port 8512
+```
+
+Use a fictional participant code. For an offline trial, choose cohort **0**, pilot case **01**. The timer starts when the case opens. The assisted arm needs a model backend. These workspaces have no staff sign-in. Keep them on loopback.
+
+The 30 practice cards and five multi-image sets use fictional intake notes and catalogue illustrations. Damage described in a case may be absent from the picture. The sample rubric tests the workflow and cannot reproduce the original study results.
+
+List submissions with `python -m evaluator.grade`. Append a receipt ID to score one submission. To verify image hashes offline, choose a fresh output path and run
+
+```sh
+python -m experiments.vision regression --deck gallery --verify-photos --output var/gallery-audit.jsonl
+```
+
+</details>
 
 ## Scope and credits
 
-This independent student team prototype demonstrates a possible furniture recovery workflow. IKEA product names and article numbers identify sample items. Prices, availability and recovery rules are illustrative. The project has no official affiliation with IKEA.
+ReLoop Scout is an independent student team prototype with no official affiliation with IKEA. Product names and article numbers identify sample items. All prices, stock levels and recovery rules are illustrative.
 
-The [catalogue illustrations](data/catalogue/) were generated with ImageGen using prompts for unbranded furniture in three-quarter studio views on an off-white background. They are approximate visual aids. The bundled [Inter font](recovery/fonts/Inter-LICENSE.txt), [ZXing browser component](recovery/label_scanner/vendor/LICENSE-zxing-browser) and [ZXing library](recovery/label_scanner/vendor/LICENSE-zxing-library) retain their respective licenses.
+The animation and architecture diagram come from our project presentation. The [catalogue illustrations](data/catalogue/) are approximate studio views generated with ImageGen. [Inter](recovery/fonts/Inter-LICENSE.txt), [ZXing browser](recovery/label_scanner/vendor/LICENSE-zxing-browser) and [ZXing library](recovery/label_scanner/vendor/LICENSE-zxing-library) retain their respective licenses.
