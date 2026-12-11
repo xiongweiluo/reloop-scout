@@ -1,0 +1,579 @@
+[
+  {
+    "article_id": "202.758.14",
+    "image": "data/catalogue/202.758.14.jpg",
+    "name": "KALLAX",
+    "release_profile": "panel_unit",
+    "variant": "Shelf unit, white, 77 x 77 cm",
+    "retail_price": 29.95,
+    "currency": "CHF",
+    "manual_id": "AA-1009450-15",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/kallax-shelving-unit-white__AA-1009450-15-100.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/kallax-shelving-unit-white-20275814/",
+    "pricing": {
+      "prepared_resale_price": 22.0,
+      "as_is_resale_price": 18.0,
+      "parts_harvest_revenue": 3.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype price assumptions for this article. Not a recorded resale price."
+    },
+    "measurements": {
+      "Width": "76.5 cm",
+      "Depth": "39 cm",
+      "Height": "76.5 cm",
+      "Max. load/shelf": "13 kg",
+      "Max. load/wall cabinet": "20 kg"
+    },
+    "category": "shelf_unit",
+    "materials_kg": {
+      "particleboard": 15.5,
+      "plastic": 0.3
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "702.866.45",
+    "name": "KALLAX",
+    "variant": "Drawer unit, white, 33 x 33 cm",
+    "keywords": [
+      "drawer",
+      "drawers",
+      "drawer unit"
+    ],
+    "retail_price": 16.95,
+    "currency": "CHF",
+    "manual_id": "AA-1009361-5-100",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/kallax-insert-with-2-drawers-white__AA-1009361-5-100.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/kallax-insert-with-2-drawers-white-70286645/",
+    "image": "data/catalogue/702.866.45.jpg",
+    "pricing": {
+      "prepared_resale_price": 14.0,
+      "as_is_resale_price": 10.0,
+      "parts_harvest_revenue": 3.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype price assumptions for this article. Not a recorded resale price."
+    },
+    "measurements": {
+      "Width": "33 cm",
+      "Depth": "37 cm",
+      "Height": "33 cm"
+    },
+    "category": "drawer_unit",
+    "materials_kg": {
+      "particleboard": 4.5,
+      "plastic": 0.2
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "004.735.46",
+    "name": "ALEX",
+    "variant": "Drawer unit, white, 36x70 cm",
+    "keywords": [
+      "drawer",
+      "drawers",
+      "drawer unit"
+    ],
+    "retail_price": 79.95,
+    "currency": "CHF",
+    "manual_id": "AA-2242840-5-100",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/alex-drawer-unit-white__AA-2242840-5-100.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/alex-drawer-unit-white-00473546/",
+    "image": "data/catalogue/004.735.46.jpg",
+    "pricing": {
+      "prepared_resale_price": 56.0,
+      "as_is_resale_price": 44.0,
+      "parts_harvest_revenue": 6.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype recovery assumptions; resale estimates are illustrative."
+    },
+    "measurements": {
+      "Width": "36 cm",
+      "Depth": "58 cm",
+      "Height": "70 cm",
+      "Depth of drawer (inside)": "52 cm",
+      "Max. load/drawer": "4 kg",
+      "Max. load": "12 kg",
+      "Max. load small drawer": "2 kg"
+    },
+    "category": "drawer_unit",
+    "materials_kg": {
+      "particleboard": 16.0,
+      "metal": 1.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "605.993.50",
+    "name": "LASTARE",
+    "variant": "Drawer unit, white, 80x42x100 cm",
+    "keywords": [
+      "drawer",
+      "drawers",
+      "drawer unit"
+    ],
+    "retail_price": 99.0,
+    "currency": "CHF",
+    "manual_id": "AA-2590436-6-100",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/lastare-chest-of-4-drawers-white__AA-2590436-6-100.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/lastare-chest-of-4-drawers-white-60599350/",
+    "image": "data/catalogue/605.993.50.jpg",
+    "pricing": {
+      "prepared_resale_price": 80.0,
+      "as_is_resale_price": 60.0,
+      "parts_harvest_revenue": 30.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype recovery assumptions; resale estimates are illustrative."
+    },
+    "measurements": {
+      "Width": "80 cm",
+      "Depth": "42 cm",
+      "Height": "100 cm",
+      "Height with feet": "100.7 cm",
+      "Depth of drawer (inside)": "33 cm",
+      "Drawer pull-out": "20.5 cm",
+      "Storage capacity": "134 l",
+      "Width of drawer (inside)": "72.4 cm"
+    },
+    "category": "drawer_unit",
+    "materials_kg": {
+      "particleboard": 28.0,
+      "metal": 2.0
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "804.854.23",
+    "name": "ALEX",
+    "variant": "Drawer unit on castors, white, 67x66 cm",
+    "keywords": [
+      "drawer",
+      "drawers",
+      "drawer unit",
+      "castors"
+    ],
+    "retail_price": 129.0,
+    "currency": "CHF",
+    "manual_id": "AA-2242534-7-100",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/alex-drawer-unit-on-castors-white__AA-2242534-7-100.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/alex-drawer-unit-on-castors-white-80485423/",
+    "image": "data/catalogue/804.854.23.jpg",
+    "pricing": {
+      "prepared_resale_price": 90.0,
+      "as_is_resale_price": 70.0,
+      "parts_harvest_revenue": 10.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype recovery assumptions; resale estimates are illustrative."
+    },
+    "measurements": {
+      "Max. load": "18 kg",
+      "Max. load/drawer": "2 kg",
+      "Max. load small drawer": "2 kg",
+      "Width": "67 cm",
+      "Height": "66 cm",
+      "Depth": "48 cm",
+      "Depth of drawer (inside)": "42 cm"
+    },
+    "category": "drawer_unit",
+    "materials_kg": {
+      "particleboard": 27.0,
+      "metal": 3.0,
+      "plastic": 0.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "804.850.98",
+    "name": "TROTTEN",
+    "variant": "Drawer unit with 3 drawers on castors, white",
+    "keywords": [
+      "drawer",
+      "drawers",
+      "drawer unit",
+      "castors"
+    ],
+    "retail_price": 79.95,
+    "currency": "CHF",
+    "manual_id": "AA-2241545-6-2",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/trotten-drawer-unit-w-3-drawers-on-castors-white__AA-2241545-6-2.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/trotten-drawer-unit-w-3-drawers-on-castors-white-80485098/",
+    "image": "data/catalogue/804.850.98.jpg",
+    "pricing": {
+      "prepared_resale_price": 56.0,
+      "as_is_resale_price": 44.0,
+      "parts_harvest_revenue": 6.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype recovery assumptions; resale estimates are illustrative."
+    },
+    "measurements": {
+      "Max. load": "20 kg",
+      "Max. load/drawer": "5 kg",
+      "Width": "40 cm",
+      "Depth": "47 cm",
+      "Height": "56 cm",
+      "Depth of drawer (inside)": "40 cm",
+      "Width of drawer (inside)": "33 cm"
+    },
+    "category": "drawer_unit",
+    "materials_kg": {
+      "particleboard": 12.0,
+      "metal": 6.0,
+      "plastic": 0.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "006.199.02",
+    "name": "HELMER",
+    "variant": "Drawer unit on castors, white, 28x65 cm",
+    "keywords": [
+      "drawer",
+      "drawers",
+      "drawer unit",
+      "castors"
+    ],
+    "retail_price": 49.95,
+    "currency": "CHF",
+    "manual_id": "AA-2596950-5-100",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/helmer-drawer-unit-on-castors-white__AA-2596950-5-100.pdf",
+    "product_url": "https://www.ikea.com/ch/en/p/helmer-drawer-unit-on-castors-white-00619902/",
+    "image": "data/catalogue/006.199.02.jpg",
+    "pricing": {
+      "prepared_resale_price": 35.0,
+      "as_is_resale_price": 28.0,
+      "parts_harvest_revenue": 4.0,
+      "recycling_revenue": 0.0,
+      "note": "Prototype recovery assumptions; resale estimates are illustrative."
+    },
+    "measurements": {
+      "Max. load": "5 kg",
+      "Max. load/drawer": "1 kg",
+      "Width": "28 cm",
+      "Depth": "44 cm",
+      "Height": "65 cm",
+      "Depth of drawer (inside)": "37 cm",
+      "Width of drawer (inside)": "22 cm"
+    },
+    "category": "drawer_unit",
+    "materials_kg": {
+      "metal": 10.5,
+      "plastic": 0.3
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "702.074.03",
+    "name": "BERGSBO Frosted glass wardrobe door",
+    "variant": "Door, frosted glass/white 50x195 cm",
+    "currency": "CHF",
+    "release_profile": "glass_door",
+    "product_url": "https://www.ikea.com/ch/en/p/bergsbo-door-frosted-glass-white-70207403/",
+    "retail_price": 70.0,
+    "measurements": {
+      "Width": "49.5 cm",
+      "Height": "194.6 cm",
+      "Frame, height": "201.2 cm",
+      "Thickness": "1.9 cm"
+    },
+    "image": "data/catalogue/702.074.03.jpg",
+    "category": "door_front",
+    "materials_kg": {
+      "glass": 9.0,
+      "particleboard": 3.0
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ],
+    "manual_id": ""
+  },
+  {
+    "article_id": "802.055.02",
+    "name": "BODBYN Off-white cabinet door",
+    "variant": "Door, off-white 60x120 cm",
+    "currency": "CHF",
+    "release_profile": "detached_front",
+    "product_url": "https://www.ikea.com/ch/en/p/bodbyn-door-off-white-80205502/",
+    "retail_price": 145.0,
+    "measurements": {
+      "Width": "59.7 cm",
+      "System, height": "120.0 cm",
+      "System, width": "60.0 cm",
+      "Height": "119.7 cm",
+      "Thickness": "1.9 cm"
+    },
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/bodbyn-door-off-white__AA-2428677-2-100.pdf",
+    "manual_id": "AA-2428677-2-100",
+    "image": "data/catalogue/802.055.02.jpg",
+    "category": "door_front",
+    "materials_kg": {
+      "particleboard": 4.0
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "602.054.28",
+    "name": "VEDDINGE White drawer front",
+    "variant": "Drawer front, white 60x20 cm",
+    "currency": "CHF",
+    "release_profile": "detached_front",
+    "product_url": "https://www.ikea.com/ch/en/p/veddinge-drawer-front-white-60205428/",
+    "retail_price": 14.0,
+    "measurements": {
+      "Width": "59.7 cm",
+      "System, height": "20 cm",
+      "System, width": "60 cm",
+      "Height": "19.7 cm",
+      "Thickness": "1.6 cm"
+    },
+    "image": "data/catalogue/602.054.28.jpg",
+    "category": "door_front",
+    "materials_kg": {
+      "particleboard": 1.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ],
+    "manual_id": ""
+  },
+  {
+    "article_id": "002.916.74",
+    "name": "LAPPVIKEN White door/drawer front",
+    "variant": "Door/drawer front, white 60x38 cm",
+    "currency": "CHF",
+    "release_profile": "detached_front",
+    "product_url": "https://www.ikea.com/ch/en/p/lappviken-door-drawer-front-white-00291674/",
+    "retail_price": 20.0,
+    "measurements": {
+      "Width": "59.6 cm",
+      "Height": "38.1 cm",
+      "Thickness": "1.6 cm"
+    },
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/lappviken-door-drawer-front-white__AA-1237661-2-2.pdf",
+    "manual_id": "AA-1237661-2-2",
+    "image": "data/catalogue/002.916.74.jpg",
+    "category": "door_front",
+    "materials_kg": {
+      "particleboard": 1.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "803.515.17",
+    "name": "BESTÅ drawer body",
+    "variant": "Drawer frame, white 60x25x40 cm",
+    "currency": "CHF",
+    "release_profile": "drawer_body",
+    "product_url": "https://www.ikea.com/ch/en/p/besta-drawer-frame-white-80351517/",
+    "retail_price": 20.0,
+    "measurements": {
+      "Width": "60 cm",
+      "Depth": "40 cm",
+      "Height": "25 cm",
+      "Max. load": "10 kg"
+    },
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/besta-drawer-frame-white__AA-1883074-4-100.pdf",
+    "manual_id": "AA-1883074-4-100",
+    "image": "data/catalogue/803.515.17.jpg",
+    "category": "drawer_body",
+    "materials_kg": {
+      "particleboard": 3.5,
+      "metal": 0.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "702.731.91",
+    "name": "VOXTORP Matt white drawer front",
+    "variant": "Drawer front, matt white 60x40 cm",
+    "currency": "CHF",
+    "release_profile": "covered_front",
+    "product_url": "https://www.ikea.com/ch/en/p/voxtorp-drawer-front-matt-white-70273191/",
+    "retail_price": 49.0,
+    "measurements": {
+      "Width": "59.6 cm",
+      "Height": "39.7 cm",
+      "Thickness": "2.1 cm"
+    },
+    "image": "data/catalogue/702.731.91.jpg",
+    "category": "door_front",
+    "materials_kg": {
+      "particleboard": 2.0
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ],
+    "manual_id": ""
+  },
+  {
+    "article_id": "303.261.77",
+    "name": "LENNART",
+    "variant": "White drawer unit",
+    "currency": "CHF",
+    "product_url": "https://www.ikea.com/ch/en/p/lennart-drawer-unit-white-30326177/",
+    "image": "data/catalogue/303.261.77.jpg",
+    "retail_price": 14.95,
+    "measurements": {
+      "Width": "30 cm",
+      "Depth": "34 cm",
+      "Height": "56 cm",
+      "Depth of drawer (inside)": "33 cm",
+      "Max. load/drawer": "5 kg",
+      "Max. load": "5 kg"
+    },
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/lennart-drawer-unit-white__AA-490876-9-100.pdf",
+    "manual_id": "AA-490876-9-100",
+    "category": "drawer_unit",
+    "materials_kg": {
+      "metal": 3.5,
+      "plastic": 1.5
+    },
+    "dummy_fields": [
+      "category",
+      "materials_kg"
+    ]
+  },
+  {
+    "article_id": "405.182.70",
+    "name": "VEVELSTAD",
+    "currency": "CHF",
+    "retail_price": 79.95,
+    "product_url": "https://www.ikea.com/ch/en/p/vevelstad-bed-frame-white-40518270/",
+    "measurements": {
+      "Height": "27 cm",
+      "Length": "207 cm",
+      "Width": "96 cm",
+      "Footboard height": "27 cm",
+      "Free height under furniture": "20 cm",
+      "Mattress length": "200 cm",
+      "Mattress width": "90 cm"
+    },
+    "variant": "Bed frame, white 90x200 cm",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/vevelstad-bed-frame-white__AA-2628386-1-100.pdf",
+    "manual_id": "AA-2628386-1-100",
+    "image": "data/catalogue/405.182.70.jpg"
+  },
+  {
+    "article_id": "902.130.78",
+    "name": "MICKE",
+    "currency": "CHF",
+    "retail_price": 79.95,
+    "product_url": "https://www.ikea.com/ch/en/p/micke-drawer-unit-on-castors-white-90213078/",
+    "measurements": {
+      "Max. load": "5 kg",
+      "Max. load/drawer": "2 kg",
+      "Max. load small drawer": "1 kg",
+      "Width": "35 cm",
+      "Depth": "50 cm",
+      "Height": "75 cm",
+      "Depth of drawer (inside)": "36 cm"
+    },
+    "variant": "Drawer unit on castors, white 35x75 cm",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/micke-drawer-unit-on-castors-white__AA-473960-6-100.pdf",
+    "manual_id": "AA-473960-6-100",
+    "image": "data/catalogue/902.130.78.jpg"
+  },
+  {
+    "article_id": "502.146.78",
+    "name": "VITTSJÖ",
+    "currency": "CHF",
+    "retail_price": 79.95,
+    "product_url": "https://www.ikea.com/ch/en/p/vittsjoe-shelving-unit-black-brown-glass-50214678/",
+    "measurements": {
+      "Width": "51 cm",
+      "Depth": "36 cm",
+      "Height": "175 cm",
+      "Max. load/shelf": "7 kg"
+    },
+    "variant": "Shelving unit, black-brown/glass 51x175 cm",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/vittsjoe-shelving-unit-black-brown-glass__AA-542661-17-100.pdf",
+    "manual_id": "AA-542661-17-100",
+    "image": "data/catalogue/502.146.78.jpg"
+  },
+  {
+    "article_id": "804.100.55",
+    "name": "ÅHEIM",
+    "currency": "CHF",
+    "retail_price": 85.0,
+    "product_url": "https://www.ikea.com/ch/en/p/aheim-door-mirror-glass-80410055/",
+    "measurements": {
+      "System, height": "229.0 cm",
+      "System, width": "50.0 cm",
+      "Width": "49.5 cm",
+      "Height": "229.0 cm"
+    },
+    "variant": "Door, mirror glass 50x229 cm",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/aheim-door-mirror-glass__AA-2188089-7-100.pdf",
+    "manual_id": "AA-2188089-7-100",
+    "image": "data/catalogue/804.100.55.jpg"
+  },
+  {
+    "article_id": "102.392.80",
+    "name": "HEMNES",
+    "currency": "CHF",
+    "retail_price": 349.0,
+    "product_url": "https://www.ikea.com/ch/en/p/hemnes-chest-of-8-drawers-white-stain-10239280/",
+    "measurements": {
+      "Width": "160 cm",
+      "Depth": "50 cm",
+      "Height": "96 cm",
+      "Depth of drawer (inside)": "43 cm",
+      "Free height under furniture": "11 cm",
+      "Storage capacity": "270 l",
+      "Drawer pull-out": "29.4 cm"
+    },
+    "variant": "Chest of 8 drawers, white stain 160x50x96 cm",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/hemnes-chest-of-8-drawers-white-stain__AA-2172302-4-100.pdf",
+    "manual_id": "AA-2172302-4-100",
+    "image": "data/catalogue/102.392.80.jpg"
+  },
+  {
+    "article_id": "202.758.85",
+    "name": "KALLAX",
+    "currency": "CHF",
+    "retail_price": 69.95,
+    "product_url": "https://www.ikea.com/ch/en/p/kallax-shelving-unit-black-brown-20275885/",
+    "measurements": {
+      "Width": "76.5 cm",
+      "Depth": "39 cm",
+      "Height": "146.5 cm",
+      "Max. load/shelf": "13 kg"
+    },
+    "variant": "Shelving unit, black-brown 77x147 cm",
+    "manual_url": "https://www.ikea.com/ch/en/assembly_instructions/kallax-shelving-unit-black-brown__AA-2703433-1-100.pdf",
+    "manual_id": "AA-2703433-1-100",
+    "image": "data/catalogue/202.758.85.jpg"
+  }
+]

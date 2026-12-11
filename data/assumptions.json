@@ -1,0 +1,70 @@
+{
+  "currency": "CHF",
+  "labour_rate_per_hour": 16,
+  "clean_minutes": 10,
+  "minutes_per_replaced_unit": 2.5,
+  "repair_handling_cost": 1.2,
+  "selling_cost": 0,
+  "as_is_handling_cost": 0,
+  "harvest_handling_cost": 2,
+  "recycling_handling_cost": 0.5,
+  "repair_capacity_free": 4,
+  "clean_defect_types": [
+    "stain",
+    "dirt",
+    "discoloration"
+  ],
+  "safety_defect_types": [
+    "crack",
+    "safety",
+    "structural_failure",
+    "mould"
+  ],
+  "defects_blocking_direct_sale": [
+    "crack",
+    "jammed_drawer",
+    "sticking_door",
+    "damaged_runner",
+    "loose_hinge",
+    "loose_joint"
+  ],
+  "note": "Prototype assumptions for the course demo. Not IKEA operational records. Fitting counts and their source manual pages are recorded per article.",
+  "condition_grades": {
+    "as_new": {
+      "label": "As new",
+      "buyback_rate": 0.45,
+      "resale_rate": 0.6
+    },
+    "very_good": {
+      "label": "Very good",
+      "buyback_rate": 0.35,
+      "resale_rate": 0.5
+    },
+    "well_used": {
+      "label": "Well-used",
+      "buyback_rate": 0.25,
+      "resale_rate": 0.4
+    },
+    "not_resellable": {
+      "label": "Not resellable",
+      "buyback_rate": 0.0,
+      "resale_rate": null
+    }
+  },
+  "price_band": 0.1,
+  "harvest_value_rate": 0.5,
+  "material_value_per_kg": {
+    "particleboard": 0.06,
+    "metal": 0.3,
+    "glass": 0.02,
+    "plastic": 0.1
+  },
+  "recommend_tie_chf": 5,
+  "circular_order": [
+    "sell_without_repair",
+    "clean_and_repair",
+    "recover_parts",
+    "recycle"
+  ],
+  "valuation_note": "Dummy MVP valuation data. Buyback rates follow the public IKEA UK scheme (45/35/25%). Resale rates, weights, materials and the missing retail prices are illustrative, not IKEA records."
+}

@@ -1,0 +1,25 @@
+[theme]
+base = "light"
+primaryColor = "#0058A3"
+backgroundColor = "#FBF7EC"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172742"
+font = "sans serif"
+linkColor = "#0058A3"
+borderColor = "#D3DDE5"
+blueBackgroundColor = "#E8F2FA"
+blueTextColor = "#073E78"
+greenBackgroundColor = "#E1F4ED"
+greenTextColor = "#116349"
+yellowBackgroundColor = "#FFF0BD"
+yellowTextColor = "#714606"
+redBackgroundColor = "#FFE7DD"
+redTextColor = "#93391F"
+
+[browser]
+gatherUsageStats = false
+
+[server]
+address = "127.0.0.1"
+headless = true
+fileWatcherType = "auto"

@@ -1,0 +1,162 @@
+[
+  {
+    "part_id": "101339",
+    "available_qty": 40,
+    "unit_cost": 0.4
+  },
+  {
+    "part_id": "104321",
+    "available_qty": 30,
+    "unit_cost": 0.5
+  },
+  {
+    "part_id": "100372",
+    "available_qty": 40,
+    "unit_cost": 0.15
+  },
+  {
+    "part_id": "115753",
+    "available_qty": 12,
+    "unit_cost": 1.2
+  },
+  {
+    "part_id": "103693",
+    "available_qty": 12,
+    "unit_cost": 0.3
+  },
+  {
+    "part_id": "115754",
+    "available_qty": 12,
+    "unit_cost": 0.25
+  },
+  {
+    "part_id": "10002300",
+    "available_qty": 20,
+    "unit_cost": 0.1
+  },
+  {
+    "part_id": "100001",
+    "available_qty": 10,
+    "unit_cost": 0.5
+  },
+  {
+    "part_id": "110519",
+    "available_qty": 40,
+    "unit_cost": 0.15
+  },
+  {
+    "part_id": "110907",
+    "available_qty": 20,
+    "unit_cost": 0.2
+  },
+  {
+    "part_id": "105021",
+    "available_qty": 40,
+    "unit_cost": 0.15
+  },
+  {
+    "part_id": "118331",
+    "available_qty": 80,
+    "unit_cost": 0.25
+  },
+  {
+    "part_id": "101345",
+    "available_qty": 40,
+    "unit_cost": 0.2
+  },
+  {
+    "part_id": "119251",
+    "available_qty": 40,
+    "unit_cost": 0.35
+  },
+  {
+    "part_id": "103114",
+    "available_qty": 40,
+    "unit_cost": 0.35
+  },
+  {
+    "part_id": "10061614",
+    "available_qty": 16,
+    "unit_cost": 0.4
+  },
+  {
+    "part_id": "100412",
+    "available_qty": 20,
+    "unit_cost": 0.15
+  },
+  {
+    "part_id": "124386",
+    "available_qty": 20,
+    "unit_cost": 0.2
+  },
+  {
+    "part_id": "100365",
+    "available_qty": 40,
+    "unit_cost": 0.15
+  },
+  {
+    "part_id": "119030",
+    "available_qty": 20,
+    "unit_cost": 0.35
+  },
+  {
+    "part_id": "106266",
+    "available_qty": 10,
+    "unit_cost": 0.8
+  },
+  {
+    "part_id": "123482",
+    "available_qty": 4,
+    "unit_cost": 0.5
+  },
+  {
+    "part_id": "107091",
+    "available_qty": 20,
+    "unit_cost": 0.1
+  },
+  {
+    "part_id": "123801",
+    "available_qty": 8,
+    "unit_cost": 1.5
+  },
+  {
+    "part_id": "123802",
+    "available_qty": 8,
+    "unit_cost": 1.5
+  },
+  {
+    "part_id": "900101",
+    "available_qty": 20,
+    "unit_cost": 0.3
+  },
+  {
+    "part_id": "900201",
+    "available_qty": 12,
+    "unit_cost": 2.5
+  },
+  {
+    "part_id": "900202",
+    "available_qty": 20,
+    "unit_cost": 1.0
+  },
+  {
+    "part_id": "900301",
+    "available_qty": 20,
+    "unit_cost": 2.0
+  },
+  {
+    "part_id": "900401",
+    "available_qty": 5,
+    "unit_cost": 4.0
+  },
+  {
+    "part_id": "900501",
+    "available_qty": 30,
+    "unit_cost": 0.3
+  },
+  {
+    "part_id": "900601",
+    "available_qty": 8,
+    "unit_cost": 3.5
+  }
+]

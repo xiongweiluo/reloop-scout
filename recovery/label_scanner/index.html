@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Furniture label scanner</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; color: #172742; font: 1rem/1.4 system-ui, sans-serif; }
+main { padding: 3px; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+button { min-height: 44px; border: 1px solid #8193a5; border-radius: .75rem; padding: .55rem .85rem; background: white; color: inherit; font: inherit; cursor: pointer; }
+#scan { background: #0058a3; color: white; border-color: #0058a3; }
+button:hover { background: #e8f2fa; }
+#scan:hover { background: #073e78; }
+button:focus-visible { outline: 2px solid #0058a3; outline-offset: 1px; }
+video { width: 100%; max-height: 15rem; border-radius: .75rem; margin-top: .5rem; background: #172742; object-fit: contain; }
+p { font-size: .875rem; margin: .4rem 0 0; }
+p:empty { display: none; }
+</style>
+<script defer src="vendor/zxing-browser-0.2.1.min.js"></script>
+<script defer src="scanner.js"></script>
+</head>
+<body>
+<main>
+  <div class="actions">
+    <button type="button" id="scan">Scan label</button>
+    <button type="button" id="photo">Read label photo</button>
+    <input hidden type="file" id="file" accept="image/*">
+  </div>
+  <video hidden muted playsinline></video>
+  <p role="status" aria-live="polite"></p>
+</main>
+</body>
+</html>

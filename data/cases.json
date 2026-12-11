@@ -1,0 +1,97 @@
+[
+  {
+    "case_id": "REC-001",
+    "channel": "internal_recovery",
+    "article_id": "202.758.14",
+    "store": "Zurich",
+    "received_on": "2026-11-28",
+    "buyback_credit": 0,
+    "declared_defects": [
+      {
+        "type": "stain",
+        "location": "top panel",
+        "source": "staff_report"
+      }
+    ],
+    "reported_missing": [
+      {
+        "part_id": "101339",
+        "qty": 2
+      }
+    ],
+    "functional_notes": "",
+    "photo_paths": []
+  },
+  {
+    "case_id": "REC-007",
+    "channel": "internal_recovery",
+    "article_id": "702.866.45",
+    "store": "Zurich Dietikon",
+    "received_on": "2026-11-28",
+    "buyback_credit": 0,
+    "declared_defects": [],
+    "reported_missing": [],
+    "functional_notes": "",
+    "photo_paths": []
+  },
+  {
+    "case_id": "REC-002",
+    "channel": "internal_recovery",
+    "article_id": "004.735.46",
+    "store": "Zurich Dietikon",
+    "received_on": "2026-12-02",
+    "buyback_credit": 0,
+    "declared_defects": [],
+    "reported_missing": [],
+    "functional_notes": "",
+    "photo_paths": []
+  },
+  {
+    "case_id": "REC-003",
+    "channel": "internal_recovery",
+    "article_id": "303.261.77",
+    "store": "Zurich Dietikon",
+    "received_on": "2026-12-02",
+    "buyback_credit": 0,
+    "declared_defects": [],
+    "reported_missing": [],
+    "functional_notes": "",
+    "photo_paths": []
+  },
+  {
+    "case_id": "REC-004",
+    "channel": "internal_recovery",
+    "article_id": "804.854.23",
+    "store": "Zurich Dietikon",
+    "received_on": "2026-12-02",
+    "buyback_credit": 0,
+    "declared_defects": [],
+    "reported_missing": [],
+    "functional_notes": "",
+    "photo_paths": []
+  },
+  {
+    "case_id": "REC-005",
+    "channel": "internal_recovery",
+    "article_id": "804.850.98",
+    "store": "Zurich Dietikon",
+    "received_on": "2026-12-02",
+    "buyback_credit": 0,
+    "declared_defects": [],
+    "reported_missing": [],
+    "functional_notes": "",
+    "photo_paths": []
+  },
+  {
+    "case_id": "REC-006",
+    "channel": "internal_recovery",
+    "article_id": "006.199.02",
+    "store": "Zurich Dietikon",
+    "received_on": "2026-12-02",
+    "buyback_credit": 0,
+    "declared_defects": [],
+    "reported_missing": [],
+    "functional_notes": "",
+    "photo_paths": []
+  }
+]
