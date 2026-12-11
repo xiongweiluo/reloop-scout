@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import html
 import json
+import os
 from pathlib import Path
 
 import streamlit as st
@@ -32,6 +33,7 @@ from recovery.condition_page import (
     _collect_photo_review,
     _step_photos,
 )
+from recovery.evaluation_ui import render as render_case_evaluation
 from recovery.evidence import release_gaps
 from recovery.intake_ui import normalize_article
 from recovery.llm import (
@@ -73,6 +75,7 @@ from recovery.review import order_state as _order_state
 from recovery.review import reopened_draft
 from recovery.scanning import scan_label
 from recovery.signin import sign_in, sign_out_button, team_assignments
+from recovery.study_ui import render as render_employee_study
 from recovery.tickets import TicketStore
 from recovery.workflow import STEP_TITLES, next_assessment_task, restored_step
 
@@ -99,6 +102,15 @@ def _desk_store(root, store_version=TicketStore.schema_version, staff_teams=None
 
 
 def main() -> None:
+    participant_view = os.getenv("RECOVERY_PARTICIPANT_VIEW", "")
+    if participant_view:
+        views = {"practice": render_case_evaluation, "study": render_employee_study}
+        if participant_view not in views:
+            st.error("Choose practice or study for RECOVERY_PARTICIPANT_VIEW.")
+            return
+        with st.container(key="research_surface"):
+            views[participant_view](ROOT / "var" / "evaluation.db")
+        return
     if not st.session_state.get("staff_account"):
         sign_in()
         return

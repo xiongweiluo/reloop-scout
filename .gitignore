@@ -21,8 +21,15 @@ uploads/
 *.sqlite*
 *.sql
 *.log
-experiments/
-evaluator/
+/experiments/*
+!/experiments/__init__.py
+!/experiments/vision.py
+!/experiments/desk_load.py
+/evaluator/*
+!/evaluator/__init__.py
+!/evaluator/grade.py
+!/evaluator/calibrated.py
+!/evaluator/study_report.py
 data/evaluation/
 data/secondhand/
 data/photos/
@@ -53,3 +60,9 @@ __pycache__/
 .DS_Store
 .idea/
 .vscode/
+
+# Only the reviewed sign-in clip and its two posters are bundled.
+!/recovery/staff-scan.mp4
+!/recovery/staff-scan.webp
+!/tests/fixtures/lennart-label-qr.png
+!/recovery/staff-pickup.webp

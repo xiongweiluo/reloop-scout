@@ -1,4 +1,5 @@
 """External model access requires an explicit backend selection."""
+import json
 import os
 import unittest
 from unittest.mock import patch
@@ -31,3 +32,10 @@ class ModelPrivacyTests(unittest.TestCase):
             self.assertTrue(llm.photo_model_available())
             os.environ["RECOVERY_OFFLINE"] = "1"
             self.assertFalse(llm.photo_model_available())
+
+    def test_practice_cards_cannot_read_external_or_private_files(self):
+        from recovery.case_evaluation import load_cards
+        for path in ("../.env", "https://example.com/image.jpg", "/tmp/private.jpg", "catalogue/../private.jpg"):
+            with self.subTest(path=path), patch("pathlib.Path.read_text", return_value=json.dumps([{"id": "01", "photo": path}])):
+                with self.assertRaisesRegex(ValueError, "local catalogue"):
+                    load_cards()

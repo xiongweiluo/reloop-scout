@@ -28,10 +28,12 @@ Open [the local workbench](http://127.0.0.1:8501). The loopback demo accepts any
 ### Try a shelf return
 
 1. Select **Scan new item** and enter article number `20275814`. Set **Item source** to **Customer buyback**, check the KALLAX match and select **Confirm match**.
-2. Under **Photos & condition**, record a stain on the top panel. Complete the physical checks and confirm the grade. Use only synthetic or authorized images.
+2. Under **Photos & condition**, record a stain on the top panel. Record the physical checks, then select **Confirm grade and offer**. Use **Refund card issued** only to simulate a completed payout. Use only synthetic or authorized images.
 3. Open **Check fittings**. Record two missing wooden dowels, part `101339`, and confirm the count.
 4. In **Choose action**, compare the available routes and their estimated costs. An unresolved check can send the item to inspection.
 5. In **Hand off**, save the selected route as a draft. Review the details before approving it. Approval reserves any parts the route requires.
+
+For a scanner test, use the [sample LENNART QR label](tests/fixtures/lennart-label-qr.png) with **Scan label**. It identifies article `303.261.77`.
 
 ## How Scout works
 
@@ -66,11 +68,28 @@ RECOVERY_MODEL_BACKEND=api python -m streamlit run app.py
 
 Alternatively, `RECOVERY_MODEL_BACKEND=codex` selects a separately installed and authenticated Codex CLI. Either backend can send photos, case notes, questions and tool results to an external service. Use only data you have permission to share. Setting `RECOVERY_OFFLINE=1` disables model access even when a backend is selected.
 
+## Practice and timed study
+
+The default app opens the animated staff sign-in. Start either optional workspace in a separate terminal from the project root with the virtual environment active.
+
+| Workspace | Launch command |
+| --- | --- |
+| Case practice | `RECOVERY_PARTICIPANT_VIEW=practice python -m streamlit run app.py --server.port 8511` |
+| Timed study | `RECOVERY_PARTICIPANT_VIEW=study python -m streamlit run app.py --server.port 8512` |
+
+Use a fictional participant code. For an offline trial choose cohort **0**, pilot case **01**. The timer starts when the case opens. The assisted study arm requires an explicitly selected model backend. The optional workspaces have no staff sign-in and should stay on loopback.
+
+The 30 practice cards and five multi-image sets use fictional intake notes and local catalogue illustrations. They exercise the interface and evidence checks. The illustrations show product types, so damage described in the notes still needs verification. The sample scoring rubric covers evidence, physical checks and proposed action. Scores from these exercises cannot reproduce the original study results.
+
+To list submissions, run `python -m evaluator.grade`. To score one, append its receipt ID. Answers and scores are stored locally in `var/evaluation.db`. Use fictional data throughout.
+
 ## Local data and tests
 
 - [Sample data](data/) includes 20 articles, seven example cases, fittings, starting stock and illustrative CHF pricing assumptions.
 - The app writes records to `var/recovery.db` and images to `var/evidence-photos/`. These files persist between sessions. Keep them private along with `.env` and `.streamlit/secrets.toml`. Git ignores these locations.
 - Run `python -m unittest discover -s tests` from the project root. The suite covers intake, review, pricing, order revisions, stock reservations, staff handoff and model access controls. Model interactions use test doubles.
+- Run `python -m experiments.desk_load` for a concurrent registration and handoff simulation on disposable databases.
+- Run `python -m experiments.vision regression --deck gallery --verify-photos --output var/gallery-audit.jsonl` to check the image hashes offline. Choose a fresh output path each time.
 
 ## Scope and credits
 

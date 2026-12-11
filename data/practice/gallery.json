@@ -1,0 +1,117 @@
+[
+  {
+    "id": "G01",
+    "version": "sample-v1",
+    "title": "Shelf and insert",
+    "intake": "An insert rattles in its compartment. Which fittings belong to each item?",
+    "photos": [
+      {
+        "path": "catalogue/202.758.14.jpg",
+        "label": "KALLAX · 202.758.14",
+        "sha256": "b79d59d57eaeb9790f450f4429a47e88665c7e2ef4554c2e3d0fa43bab8b8808"
+      },
+      {
+        "path": "catalogue/702.866.45.jpg",
+        "label": "KALLAX · 702.866.45",
+        "sha256": "d3f26d2c2672acb00bf855eee5842f174b3bea79c221b9b372a6c46ca9757f33"
+      }
+    ],
+    "photo_caption": "Separate catalogue illustrations for comparison",
+    "question": "Identify the evidence for each item, state what remains unknown and propose a next step.",
+    "credit": "ReLoop Scout",
+    "terms": "Synthetic intake and AI-generated product illustration"
+  },
+  {
+    "id": "G02",
+    "version": "sample-v1",
+    "title": "Mixed drawer units",
+    "intake": "A returned caster is loose. Which unit should be checked first, and why?",
+    "photos": [
+      {
+        "path": "catalogue/004.735.46.jpg",
+        "label": "ALEX · 004.735.46",
+        "sha256": "24bcaa69fb9ea48a3596e41116ff73e3d6e401b18f5b24c4a806c6f1709a333c"
+      },
+      {
+        "path": "catalogue/804.854.23.jpg",
+        "label": "ALEX · 804.854.23",
+        "sha256": "398fdda52f7b2dce6b49a85833a701e21033333e81e56acf6ebea45e52d7f115"
+      }
+    ],
+    "photo_caption": "Separate catalogue illustrations for comparison",
+    "question": "Identify the evidence for each item, state what remains unknown and propose a next step.",
+    "credit": "ReLoop Scout",
+    "terms": "Synthetic intake and AI-generated product illustration"
+  },
+  {
+    "id": "G03",
+    "version": "sample-v1",
+    "title": "Drawer components",
+    "intake": "Two different fronts arrived with one drawer body. What must be checked before treating them as a set?",
+    "photos": [
+      {
+        "path": "catalogue/602.054.28.jpg",
+        "label": "VEDDINGE White drawer front · 602.054.28",
+        "sha256": "8280b462724ba99e3ac5d8f547677c851c98972c562a1584849f83b22baa867b"
+      },
+      {
+        "path": "catalogue/803.515.17.jpg",
+        "label": "BESTÅ drawer body · 803.515.17",
+        "sha256": "a195f6053f62ebc65548fd2bde8e8366b50780f679e2b9972dc2a90c41180c82"
+      },
+      {
+        "path": "catalogue/702.731.91.jpg",
+        "label": "VOXTORP Matt white drawer front · 702.731.91",
+        "sha256": "fab2a17210f867ef93b2d9bae54c294b862bfb52832520e1d491b07da0d8de33"
+      }
+    ],
+    "photo_caption": "Separate catalogue illustrations for comparison",
+    "question": "Identify the evidence for each item, state what remains unknown and propose a next step.",
+    "credit": "ReLoop Scout",
+    "terms": "Synthetic intake and AI-generated product illustration"
+  },
+  {
+    "id": "G04",
+    "version": "sample-v1",
+    "title": "Similar shelves",
+    "intake": "The seller supplied a label for only one of two shelving units. Can both be recorded under it?",
+    "photos": [
+      {
+        "path": "catalogue/202.758.14.jpg",
+        "label": "KALLAX · 202.758.14",
+        "sha256": "b79d59d57eaeb9790f450f4429a47e88665c7e2ef4554c2e3d0fa43bab8b8808"
+      },
+      {
+        "path": "catalogue/202.758.85.jpg",
+        "label": "KALLAX · 202.758.85",
+        "sha256": "540b4e9121210fa8aac055f920ecf6228caa8760917047c8c54c6af782985370"
+      }
+    ],
+    "photo_caption": "Separate catalogue illustrations for comparison",
+    "question": "Identify the evidence for each item, state what remains unknown and propose a next step.",
+    "credit": "ReLoop Scout",
+    "terms": "Synthetic intake and AI-generated product illustration"
+  },
+  {
+    "id": "G05",
+    "version": "sample-v1",
+    "title": "Glass surfaces",
+    "intake": "A corner impact was reported for one door. How should staff identify and inspect the affected item?",
+    "photos": [
+      {
+        "path": "catalogue/702.074.03.jpg",
+        "label": "BERGSBO Frosted glass wardrobe door · 702.074.03",
+        "sha256": "ba63f4f0c8af53aca3bdddb650a78994e585702d917539484ee22b67f911478a"
+      },
+      {
+        "path": "catalogue/804.100.55.jpg",
+        "label": "ÅHEIM · 804.100.55",
+        "sha256": "c1929f7f5693063c2e1e406a0c669dc4ba209eec69e1b8dd8be4f38f8b18dc1e"
+      }
+    ],
+    "photo_caption": "Separate catalogue illustrations for comparison",
+    "question": "Identify the evidence for each item, state what remains unknown and propose a next step.",
+    "credit": "ReLoop Scout",
+    "terms": "Synthetic intake and AI-generated product illustration"
+  }
+]

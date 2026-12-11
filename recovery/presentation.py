@@ -1,4 +1,4 @@
-"""Visual shell for the staff desk."""
+"""Visual shell for the staff desk and participant workspaces."""
 import base64
 import hashlib
 from html import escape

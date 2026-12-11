@@ -6,6 +6,7 @@ from uuid import uuid4
 from pathlib import Path
 
 import streamlit as st
+from streamlit import runtime
 from streamlit.errors import StreamlitSecretNotFoundError
 
 
@@ -18,17 +19,35 @@ def _data_url(path: Path, mime: str) -> str:
 
 
 def _scene():
+    poster = _data_url(ASSETS / "staff-scan.webp", "image/webp")
+    first_frame = _data_url(ASSETS / "staff-pickup.webp", "image/webp")
+    # Stream the film independently of the login form, including on prefixed preview URLs.
+    clip = runtime.get_instance().media_file_mgr.add(str(ASSETS / "staff-scan.mp4"), "video/mp4", "signin-film").lstrip("/")
     image = ASSETS.parent / "data/catalogue/202.758.14.jpg"
-    preview = _data_url(image, "image/jpeg")
+    thumbnail = f'<img src="{_data_url(image, "image/jpeg")}" alt="">' if image.is_file() else ""
     st.html(f"""
-      <section class="signin-art" aria-label="ReLoop Scout">
-        <div class="signin-copy">
-          <strong>ReLoop Scout</strong>
-          <span>Furniture buyback and recovery</span>
+      <section class="signin-art" aria-label="A customer wheels in a KALLAX shelf. An employee scans the label, compares the catalogue card with the shelf and returns the scanner to its stand.">
+        <div class="signin-brand"><span class="brand-mark" aria-hidden="true">◈</span>Buyback &amp; resale</div>
+        <div class="scan-stage" aria-hidden="true">
+          <img class="scan-poster" alt="" src="{poster}">
+          <video class="scan-film" muted playsinline loop preload="none" poster="{first_frame}" data-clip="{clip}"></video>
+          <div class="scan-preview">
+            <div class="preview-title"><span class="preview-mark">◈</span>Match product</div>
+            <div class="preview-item">
+              {thumbnail}
+              <div><strong>KALLAX</strong><small><span>White shelf unit</span> <span>77 × 77 cm</span></small><small>202.758.14</small></div>
+            </div>
+            <span class="preview-action">Confirm match</span>
+          </div>
         </div>
-        <img src="{preview}" alt="Illustration of a four-cubby shelf">
+        <div class="scan-caption">Furniture drop-off</div>
+        <button type="button" class="scan-control" aria-label="Play scanning animation" hidden>
+          <span class="pause-symbol" aria-hidden="true">Ⅱ</span>
+          <span class="play-symbol" aria-hidden="true">▶</span>
+        </button>
       </section>
-    """)
+      <script>{(ASSETS / "signin-motion.js").read_text()}</script>
+    """, unsafe_allow_javascript=True)
 
 
 def _accounts():

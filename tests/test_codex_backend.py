@@ -9,6 +9,7 @@ from unittest.mock import Mock, patch
 
 from recovery.codex import MODEL, infer
 from recovery.llm import AgentUnavailable, _client, api_key, ask_agent, model_name
+from recovery.case_evaluation import agent_answer, load_cards
 
 
 class CodexBackendTests(unittest.TestCase):
@@ -24,9 +25,9 @@ class CodexBackendTests(unittest.TestCase):
             self.assertEqual(model_name(), MODEL)
             with self.assertRaises(AgentUnavailable):
                 _client()
-            with tempfile.TemporaryDirectory() as tmp:
-                answer, _ = infer("Evaluate this demonstration case.", None, tmp)
-            self.assertEqual(answer, "Observed.")
+            metrics = {}
+            self.assertEqual(agent_answer(load_cards("gallery")["G03"], metrics), ("Observed.", MODEL))
+            self.assertEqual(len(metrics["photos"]), 3)
             for call in run.call_args_list:
                 child_env = call.kwargs["env"]
                 self.assertTrue(set(child_env) <= {"HOME", "PATH", "LANG", "TMPDIR", "SYSTEMROOT"})
